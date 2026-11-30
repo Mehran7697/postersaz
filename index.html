@@ -389,7 +389,7 @@ body[data-role="student"] .copyright{display:none}
 .config-stats-filters select{margin-top:4px}
 #configClickStats [hidden]{display:none!important}
 .config-more{margin-block:10px}.config-more summary,.manager-workspace summary{cursor:pointer}.manager-modes{display:flex;gap:4px}.manager-modes [aria-pressed=true]{background:#44367c;color:white}#stageDialog{width:min(620px,94vw);max-height:84vh;border:0;border-radius:16px;padding:18px;color:inherit}#stageDialog::backdrop{background:#10151b99}#stageFields{display:grid;gap:10px;margin:14px 0}.manager-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.manager-primary{margin-block:14px}.manager-index{padding:18px;min-width:0}.manager-index nav{display:grid;gap:4px}.manager-index button{text-align:start;line-height:1.5;font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-inline-start:3px solid transparent;border-radius:5px;padding:8px}.manager-index button[aria-current=true]{background:#eeeafb;color:#392978;border-color:#7561b6;font-weight:700}.config-top:has(#toggleCampaign){display:flex;align-items:end;gap:10px;max-width:100%;flex-wrap:wrap}.manager-canvas{min-width:0}@media(min-width:800px){.config-page.manager-workspace{grid-template-columns:minmax(190px,25%) minmax(0,1fr)}}@media(max-width:799px){.manager-index nav{display:flex;overflow-x:auto}.manager-index button{flex:none;max-width:15rem}}.manager-workspace iframe{width:100%;height:min(72vh,760px);min-height:360px;border:0;border-radius:14px;background:#101b14;margin-top:12px}
+.manager-primary{margin-block:14px}.manager-index{padding:18px;min-width:0}.manager-index nav{display:grid;gap:4px}.manager-index button{text-align:start;line-height:1.5;font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-inline-start:3px solid transparent;border-radius:5px;padding:8px}.manager-index button[aria-current=true]{background:#eeeafb;color:#392978;border-color:#7561b6;font-weight:700}.config-top:has(#toggleCampaign){display:flex;align-items:end;gap:10px;max-width:100%;flex-wrap:wrap}.manager-canvas{min-width:0}@media(min-width:800px){.config-page.manager-workspace{grid-template-columns:minmax(190px,25%) minmax(0,1fr)}}@media(max-width:799px){.manager-index nav{display:flex;overflow-x:auto}.manager-index button{flex:none;max-width:15rem}}#galleryFilters{display:flex;flex-wrap:wrap;gap:5px;margin-block:10px}#galleryFilters button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:5px 10px;background:#eef3f2}#galleryFilters button[aria-pressed=true]{color:#fff;background:#126d60}.split-manager{display:grid;direction:ltr;grid-template-columns:minmax(290px,.9fr) minmax(0,1.1fr);background:white;border:1px solid #d8e3df;border-radius:16px;align-items:start}.split-manager>*{direction:rtl;min-width:0}.device-pane{position:sticky;top:8px;display:grid;justify-items:center;gap:10px;padding:20px}.device-pane label{font-weight:800}.device-pane select,.device-pane iframe{width:min(100%,398px)}.device-pane iframe{height:min(74vh,780px);border:6px solid white;box-shadow:0 2px 12px #172c2838;border-radius:22px;background:#102018}.manager-controls{background:#eef7f5;border-inline-end:1px solid #d8e3df}.manager-tabs{display:flex;background:white;border-bottom:1px solid #d7e5e0}.manager-tabs button{flex:1;cursor:pointer;color:#546562;background:white;border:0;border-bottom:3px solid transparent;font:inherit;padding:16px 3px}.manager-tabs button[aria-current=true]{color:#125b50;border-color:#148779;font-weight:800}.manager-content{padding:14px}.manager-content .config-preview{display:none}.manager-content .config-intro{display:block}.manager-content [hidden]{display:none!important}#artFields{display:grid;gap:12px}#artFields fieldset{min-width:0;border:1px solid #d8e3df;border-radius:12px;padding:12px}#managedPosters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}#managedPosters article{padding:12px;background:white;border-radius:10px}.stage-links{display:grid;gap:4px}@media(max-width:760px){.split-manager{grid-template-columns:minmax(0,1fr)}.device-pane{position:static;padding:10px}.device-pane iframe{height:45vh}.manager-content{padding:8px}}.manager-workspace iframe{width:100%;height:min(72vh,760px);min-height:360px;border:0;border-radius:14px;background:#101b14;margin-top:12px}
 .manager-list-title{margin-top:24px!important}#managedPosters{max-height:55vh;overflow:auto}#managedPosters article{border-top:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere}
 #managePosterForm label{display:grid;gap:5px;margin-bottom:14px}#managePosterForm textarea{min-height:100px}
 @media(max-width:800px){.manager-workspace{grid-template-columns:minmax(0,1fr)}}
@@ -830,7 +830,7 @@ function bindCampaignImages(panel){
   const key=input.dataset.artFile,select=panel.querySelector('[data-art-select="'+key+'"]'),preview=panel.querySelector('[data-art-preview="'+key+'"]'),photo=panel.querySelector('[data-content="'+key+'Photo"]');
   const clear=panel.querySelector('[data-art-clear="'+key+'"]');
   const reset=()=>{
-   input.value='';delete input.dataset.loading;photo.value='';
+   input.value='';delete input.dataset.loading;photo.value='';photo.dispatchEvent(new Event('input',{bubbles:true}));
    const fallback={cover:'legacy',quiz:'focus'}[key];
    const art=select?.value||(studentCampaignArt(getCamp(configCampaignId))?fallback:'');
    if(art)preview.src=STUDENT_ASSETS[art];else preview.removeAttribute('src');
@@ -847,7 +847,7 @@ function bindCampaignImages(panel){
     const maxSide=key==='cover'||key==='quiz'?1280:1000;
     const scale=Math.min(1,maxSide/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);photo.value=canvas.toDataURL('image/jpeg',0.75);preview.src=photo.value;preview.hidden=false;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);photo.value=canvas.toDataURL('image/jpeg',0.75);preview.src=photo.value;preview.hidden=false;photo.dispatchEvent(new Event('input',{bubbles:true}));
    }catch{toast('تصویر خوانده نشد. فایل دیگری انتخاب کنید.')}
    finally{URL.revokeObjectURL(url);if(file===input.files[0])delete input.dataset.loading}
   };
@@ -869,9 +869,21 @@ function renderManagedPosters(c){
   ...generated.map(post=>({post,generated:true})),
   ...state.posts.filter(post=>post.campaignId===c.id).map(post=>({post,generated:false}))
  ].sort((a,b)=>b.post.date-a.post.date);
- list.innerHTML=records.map(({post},i)=>`<article><strong>${esc(post.author)}</strong><p>${esc(post.text)}</p>
+ const filters=$('galleryFilters');
+ const status=record=>record.generated?'generated':record.post.status||'pending';
+ const options=[['all','همه'],['pending','در انتظار بررسی'],['approved','تأییدشده'],['rejected','ردشده'],['generated','ساخته‌شده']];
+ const active=filters.dataset.active||'all';
+ filters.innerHTML=options.map(([value,label])=>`<button type="button" data-filter="${value}" aria-pressed="${value===active}">${label} · ${fmt(value==='all'?records.length:records.filter(record=>status(record)===value).length)}</button>`).join('');
+ filters.onclick=event=>{
+  const button=event.target.closest('[data-filter]');if(!button)return;
+  filters.dataset.active=button.dataset.filter;renderManagedPosters(c);
+ };
+ list.innerHTML=records.map((record,i)=>{
+  if(active!=='all'&&status(record)!==active)return '';
+  const {post}=record;
+  return `<article><strong>${esc(post.author)}</strong><p>${esc(post.text)}</p>
   <button type="button" class="btn btn-soft btn-sm" data-edit="${i}">ویرایش</button>
-  <button type="button" class="btn btn-ghost btn-sm" data-remove="${i}">حذف</button></article>`).join('')||'<p>هنوز پوستری برای نمایش در این مرورگر ذخیره نشده است.</p>';
+  <button type="button" class="btn btn-ghost btn-sm" data-remove="${i}">حذف</button></article>`}).join('')||'<p>پوستری در این بخش ثبت نشده است.</p>';
  list.onclick=event=>{
   const button=event.target.closest('[data-edit],[data-remove]');
   if(!button||role!=='central')return;
@@ -939,17 +951,16 @@ function renderPermissions(){
  $('view-permissions').innerHTML=`
  ${sectionHead('مدیریت پویش','پویش را انتخاب کنید تا نمای دانش‌آموز، آمار و پوسترهای آن را ببینید.',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
  <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign">${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
- <nav class="manager-primary config-nav" aria-label="مدیریت پویش"><button class="btn btn-ghost" data-config-step="workspace">مراحل پویش</button><button class="btn btn-ghost" data-config-step="stats">گزارش کلیک‌ها</button><button class="btn btn-ghost" data-config-step="posters">پوسترهای ثبت‌شده</button></nav>
- <details class="config-more"><summary>همهٔ تنظیمات پویش</summary><nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav></details>
- <section class="config-page manager-workspace" data-config-page="workspace">
-  <aside class="card manager-index"><h3>مراحل پویش</h3><nav aria-label="رفتن به مرحله">${stages.map(([key,label])=>`<button type="button" data-jump="${key}">${esc(label)}</button>`).join('')}</nav></aside>
-  <div class="card setting-panel manager-canvas"><h3 id="stageName">صفحهٔ شروع</h3><div class="row-flex"><div role="group" aria-label="حالت پیش‌نمایش" class="manager-modes"><button type="button" class="btn" data-manager-mode="edit">ویرایش</button><button type="button" class="btn" data-manager-mode="stats">آمار</button></div><button type="button" class="btn btn-soft btn-sm" id="editStage">ویرایش همین مرحله</button></div>
-   ${c.enabled===false||!stages.length?'<p>پیش‌نمایش دانش‌آموز برای این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</div>
- </section>
+ <div class="split-manager">
+ <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
+ ${c.enabled===false||!stages.length?'<p>پیش‌نمایش دانش‌آموز برای این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</aside>
+ <div class="manager-controls"><nav class="manager-tabs" aria-label="بخش‌های مدیریت">${[['workspace','پویش'],['art','پس‌زمینه‌ها'],['stats','آمار'],['posters','گالری']].map(([key,label])=>`<button type="button" data-area="${key}">${label}</button>`).join('')}</nav>
+ <div class="manager-content"> <details class="config-more"><summary>همهٔ تنظیمات پویش</summary><nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav></details>
+ <section class="card config-page" data-config-page="workspace"><h3>مراحل پویش</h3><nav class="stage-links">${stages.map(([key,label])=>`<button class="btn btn-ghost" type="button" data-jump="${key}">${esc(label)}</button>`).join('')}</nav></section>
+ <section class="card setting-panel config-page" data-config-page="art"><h3>پس‌زمینه‌ها و کارت‌ها</h3><div id="artFields"></div></section>
  <section class="card setting-panel config-page" data-config-page="posters"><h3>آمار همین مرورگر</h3><dl class="config-stats-cards"><div><dt>پوستر ساخته‌شده</dt><dd>${fmt(campaignPosterCount(c))}</dd></div><div><dt>پوستر ثبت‌شده</dt><dd>${fmt(state.posts.filter(post=>post.campaignId===c.id).length)}</dd></div></dl>
-   <button type="button" class="btn btn-ghost" data-config-step="stats">جزئیات آمار</button><h3 class="manager-list-title">پوسترهای پویش</h3><div id="managedPosters"></div>
+   <button type="button" class="btn btn-ghost" data-config-step="stats">جزئیات آمار</button><h3 class="manager-list-title">گالری پوسترهای پویش</h3><nav id="galleryFilters" aria-label="فیلتر گالری"></nav><div id="managedPosters"></div>
  </section>
- <dialog id="stageDialog"><div class="row-flex"><strong>ویرایش همین مرحله</strong><button class="btn btn-ghost" id="stageClose" type="button">بستن</button></div><div id="stageFields"></div><button id="stageSave" class="btn btn-primary" type="button">ذخیره تغییرات</button></dialog>
  <section class="card setting-panel config-page" data-config-page="intro"><div class="row-flex"><h3>صفحهٔ شروع</h3><a class="btn btn-ghost" id="configPublicLink" target="_blank" rel="noopener">لینک عمومی پویش</a></div><div class="config-intro"><div class="config-fields">${fields.intro}</div><aside class="config-preview"><small>پیش‌نمایش صفحهٔ شروع</small><p id="cfg-preview-campaign"></p><h3 id="cfg-preview-title"></h3><p id="cfg-preview-intro"></p><span class="config-preview-start" id="cfg-preview-start"></span><div id="cfg-preview-counter"><strong id="cfg-preview-count"></strong><span id="cfg-preview-label"></span></div></aside></div></section>
  <section class="card setting-panel config-page" data-config-page="design"><h3>طراحی پوستر</h3><div class="config-fields">${fields.design}</div></section>
  <section class="card setting-panel config-page" data-config-page="questions"><h3>سؤال‌ها و جمله‌های پیشنهادی</h3><div class="config-fields">${fields.questions}</div></section>
@@ -982,13 +993,25 @@ function renderPermissions(){
   ${settingCheck('leaderboard','showScore','نمایش امتیاز کاربران',p.leaderboard.showScore)}
   <div class="config-fields">${fields.teams}</div>
  </section>
- <div class="config-actions config-save"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button class="btn btn-primary" data-action="save-permissions">ذخیره تغییرات</button><a class="btn btn-ghost" href="./?preview=1&amp;campaign=${encodeURIComponent(c.id)}" id="configStudentPreview" target="_blank" rel="noopener">پیش‌نمایش دانش‌آموز</a><details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div></div>
- `;
+ </div><div class="config-actions config-save"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button class="btn btn-primary" data-action="save-permissions">ذخیره تغییرات</button><a class="btn btn-ghost" href="./?preview=1&amp;campaign=${encodeURIComponent(c.id)}" id="configStudentPreview" target="_blank" rel="noopener">پیش‌نمایش دانش‌آموز</a><details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div></div>
+ </div></div>`;
  bindCampaignImages($('view-permissions'));
  bindClickStats();
  $('exportStudentSettings').onclick=()=>{if(savePermissions())exportStudentSettings()};
  const panel=$('view-permissions'),select=$('configCampaign');
  select.value=configCampaignId;
+ for(const field of panel.querySelectorAll('[data-art-file]')){
+  const set=field.closest('fieldset');
+  if(!set)continue;
+  const trigger=document.createElement('button');
+  trigger.type='button';trigger.className='btn btn-soft btn-sm';trigger.textContent='نمایش در پیش‌نمایش';
+  const key=field.dataset.artFile;
+  trigger.onclick=()=>{
+   const step=key==='cover'?'intro':key==='quiz'?'q0':key==='poster'?'output':'design';
+   jump(step,key);
+  };
+  set.append(trigger);$('artFields').append(set);
+ }
  let dirty=false;
  panel.querySelector('[data-action="new-campaign"]').onclick=e=>{
   if(dirty&&!window.confirm('تغییرات این پویش ذخیره نشده‌اند. پویش جدید بسازیم؟'))e.stopPropagation();
@@ -1000,76 +1023,58 @@ function renderPermissions(){
  $('configPublicLink').href=publicLink.href;
  publicLink.searchParams.set('preview','1');
  previewLink.href=publicLink.href;
- const frame=$('managerPreview'),dialog=$('stageDialog');
- let restoreFields;
- let currentStage=stages[0]?.[0];
+ const frame=$('managerPreview'),stageSelect=$('previewStage');
+ let currentStage=stages[0]?.[0],area='workspace',draftTimer;
+ const origin=location.origin==='null'?'*':location.origin;
+ const send=data=>frame?.contentWindow?.postMessage(data,origin);
  const selectStage=key=>{
-  const entry=stages.find(([id])=>id===key);
-  if(!entry)return;
-  currentStage=key;
-  $('stageName').textContent=entry[1];
-  panel.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.jump===key)));
+  if(!stages.some(([id])=>id===key))return;
+  currentStage=key;stageSelect.value=key;
+  panel.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',String(key===b.dataset.jump)));
  };
- selectStage(currentStage);
- const targetOrigin=location.origin==='null'?'*':location.origin;
- const send=message=>frame?.contentWindow?.postMessage(message,targetOrigin);
- panel.querySelectorAll('[data-jump]').forEach(button=>button.onclick=()=>{
-  selectStage(button.dataset.jump);
-  send({type:'manager-jump',key:currentStage});
- });
- const updateMode=()=>{
-  panel.querySelectorAll('[data-manager-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.managerMode===managerMode)));
-  $('editStage').hidden=managerMode!=='edit'||!currentStage;
-  send({type:'manager-mode',mode:managerMode});
- };
- if(frame){
-  const embedded=new URL(publicLink);embedded.searchParams.set('managed','1');frame.dataset.src=embedded.href;
-  frame.onload=()=>{updateMode();send({type:'manager-jump',key:currentStage})};
+ function stageEditor(key,option){
+  const idx=key==='suggest'?GUIDED_QUESTIONS.length+1:/^q\d+$/.test(key)?Number(key.slice(1)):null;
+  const section=idx!==null?'questions':key==='write'?'design':key;
+  showConfigSection(section||'workspace');
+  const groups=[...panel.querySelectorAll('[data-config-page="'+section+'"] details.config-group')];
+  groups.forEach((g,i)=>{
+   g.hidden=idx!==null&&i!==idx&&i!==GUIDED_QUESTIONS.length||key==='write'&&i!==groups.length-1;
+   g.open=idx!==null?i===idx:key==='write'?i===groups.length-1:i===0;
+  });
+  if(idx!==null&&Number.isInteger(option))panel.querySelector('[data-content="q'+idx+'Label'+option+'"]')?.focus();
  }
- panel.querySelectorAll('[data-manager-mode]').forEach(b=>b.onclick=()=>{managerMode=b.dataset.managerMode;updateMode()});
- updateMode();
- $('editStage').onclick=()=>{
-  const key=currentStage;
-  if(!key)return;
-  const question=key==='suggest'?GUIDED_QUESTIONS.length+1:key[0]==='q'?Number(key.slice(1)):undefined;
-  openStageEditor({section:question!==undefined?'questions':key==='write'?'design':key,question});
- };
- $('stageClose').onclick=()=>dialog.close();
- dialog.onclose=()=>{restoreFields?.();restoreFields=null};
- $('stageSave').onclick=()=>{
-  if(dialog.querySelector('[data-loading]')){toast('تصویر در حال آماده‌سازی است.');return}
-  for(const input of dialog.querySelectorAll('input'))if(!input.reportValidity())return;
-  restoreFields?.();restoreFields=null;dialog.close();
-  if(!savePermissions(true))return;
-  dirty=false;
-  for(const [key,label] of managerStages(c)){
-   const entry=stages.find(([id])=>id===key);
-   if(!entry)continue;
-   entry[1]=label;
-   panel.querySelector('[data-jump="'+key+'"]').textContent=label;
-  }
-  selectStage(currentStage);
-  send({type:'manager-refresh',campaign:c});
- };
+ function jump(key,art){
+  if(!stages.some(([id])=>id===key))return;
+  selectStage(key);send({type:'manager-jump',key,art});
+  if(area==='workspace')stageEditor(key);
+ }
+ function openArea(key){
+  area=key;managerMode=key==='stats'?'stats':'edit';
+  panel.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.area===key)));
+  panel.querySelector('.config-more').hidden=key!=='workspace';
+  send({type:'manager-mode',mode:managerMode});
+  if(key==='workspace'&&currentStage)stageEditor(currentStage);else showConfigSection(key);
+ }
+ panel.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>openArea(b.dataset.area));
+ panel.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));
+ stageSelect.onchange=()=>jump(stageSelect.value);
+ if(frame){
+  const embedded=new URL(publicLink);embedded.searchParams.set('managed','1');
+  frame.onload=()=>{send({type:'manager-mode',mode:managerMode});send({type:'manager-jump',key:currentStage});if(dirty)sendDraft()};
+  frame.src=embedded.href;
+ }
  window.onmessage=e=>{
   if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return;
-  if(e.data?.type==='manager-position'){selectStage(e.data.key);return}
-  if(e.data?.type!=='manager-stage'||managerMode!=='edit'||dialog.open)return;
-  openStageEditor(e.data);
+  if(e.data?.type==='manager-position'&&e.data.key!==currentStage&&stages.some(([id])=>id===e.data.key)){
+   selectStage(e.data.key);if(area==='workspace')stageEditor(currentStage);
+  }
+  if(e.data?.type==='manager-stage'){openArea('workspace');stageEditor(currentStage,e.data.option)}
  };
- function openStageEditor({section,question,option}){
-  if(!['intro','design','questions','output','competition'].includes(section))return;
-  const page=panel.querySelector('[data-config-page="'+section+'"]');
-  let groups=[...page.querySelectorAll('details.config-group')];
-  if(section==='design'&&currentStage==='write')groups=groups.slice(-1);
-  if(section==='questions'&&Number.isInteger(question))groups=groups.filter((g,i)=>i===question||i===GUIDED_QUESTIONS.length);
-  const placements=groups.map(g=>{const marker=document.createComment('editor');g.before(marker);$('stageFields').append(g);return [g,marker,g.open]});
-  restoreFields=()=>placements.forEach(([g,marker,open])=>{marker.replaceWith(g);g.open=open});
-  dialog.querySelector('strong').textContent='ویرایش · '+$('stageName').textContent;
-  if(groups.length)groups[0].open=true;
-  dialog.showModal();
-  if(Number.isInteger(question)&&Number.isInteger(option))dialog.querySelector('[data-content="q'+question+'Label'+option+'"]')?.focus();
- };
+ function sendDraft(){
+  clearTimeout(draftTimer);
+  const draft=campaignDraft(c,panel);
+  send({type:'manager-refresh',campaign:draft});
+ }
  renderManagedPosters(c);
  $('toggleCampaign').onclick=()=>{
   const removing=c.enabled!==false;
@@ -1079,7 +1084,7 @@ function renderPermissions(){
   renderPermissions();
  };
  previewLink.onclick=e=>{if(dirty){e.preventDefault();toast('برای پیش‌نمایش، اول تغییرات را ذخیره کنید.')}};
- panel.querySelectorAll('[data-config-step]').forEach(button=>button.onclick=()=>showConfigSection(button.dataset.configStep));
+ panel.querySelectorAll('[data-config-step]').forEach(button=>button.onclick=()=>{const key=button.dataset.configStep;if(key==='stats'){openArea(key);return}showConfigSection(key);const jumpKey={intro:'intro',design:'design',questions:'q0',output:'output'}[key];if(jumpKey)jump(jumpKey);panel.querySelectorAll('[data-config-page="'+key+'"] details.config-group').forEach(g=>g.hidden=false)});
  const updatePreview=()=>{
   const value=key=>panel.querySelector('[data-content="'+key+'"]').value.trim();
   $('cfg-preview-title').parentElement.style.setProperty('--uiAccent',value('uiAccent'));
@@ -1097,21 +1102,54 @@ function renderPermissions(){
  };
  panel.oninput=e=>{
   if(!e.target.matches('[data-content],[data-setting],[data-art-file]'))return;
-  dirty=true;$('configStatus').textContent='تغییرات ذخیره نشده';updatePreview();
+  const art=e.target.closest('#artFields fieldset')?.querySelector('[data-art-file]')?.dataset.artFile;
+  if(art)jump(art==='cover'?'intro':art==='quiz'?'q0':art==='poster'?'output':'design',art);
+  dirty=true;$('configStatus').textContent='تغییرات ذخیره نشده';updatePreview();clearTimeout(draftTimer);draftTimer=setTimeout(sendDraft,120);
  };
  select.onchange=()=>{
   if(dirty&&!window.confirm('تغییرات ذخیره نشده‌اند. پویش را عوض می‌کنی؟')){select.value=configCampaignId;return}
   configCampaignId=select.value;renderPermissions();
  };
- showConfigSection(configSection);
+ panel.querySelector('[data-action="save-permissions"]').onclick=e=>{
+  e.stopPropagation();
+  if(!savePermissions(true))return;
+  dirty=false;clearTimeout(draftTimer);
+  const next=managerStages(c);
+  stages.splice(0,stages.length,...next);
+  stageSelect.innerHTML=next.map(([id,label])=>`<option value="${id}">${esc(label)}</option>`).join('');
+  const selected=next.some(([id])=>id===currentStage)?currentStage:next[0]?.[0];
+  if(Boolean(frame)!==(c.enabled!==false&&next.length>0)){renderPermissions();return}
+  currentStage=selected;selectStage(selected);
+  select.selectedOptions[0].textContent=c.title+(c.enabled===false?' (حذف‌شده)':'');
+  send({type:'manager-refresh',campaign:c});
+ };
+ selectStage(currentStage);openArea('workspace');
  updatePreview();
 }
 function showConfigSection(key){
  configSection=key;
  const frame=$('managerPreview');
- if(key==='workspace'&&frame&&!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+
  $('view-permissions').querySelectorAll('[data-config-page]').forEach(page=>page.hidden=page.dataset.configPage!==key);
  $('view-permissions').querySelectorAll('[data-config-step]').forEach(button=>button.setAttribute('aria-current',button.dataset.configStep===key?'true':'false'));
+}
+function campaignDraft(source,panel){
+ const c={...source};
+ const controls=[...panel.querySelectorAll('[data-content]')];
+ const values=Object.fromEntries(controls.map(el=>[el.dataset.content,el.value.trim()]));
+ const {title,description,base,defaultText,teams,...content}=values;
+
+ c.teams=[...new Set(teams.split(/[,،]/).map(name=>name.trim()).filter(Boolean))];c.title=title;c.description=description;c.base=Number(base);c.defaultText=defaultText;
+ c.studentContent={...c.studentContent,...content,counter:readField('display','counter'),showCards:readField('display','showCards')};
+
+ c.permissions={
+  student:{studio:readField('student','studio'),invites:readField('student','invites'),leaderboard:readField('student','leaderboard')},
+  studio:{showName:readField('studio','showName'),showText:readField('studio','showText'),allowPhoto:rulesFor(c).studio.allowPhoto,allowColors:readField('studio','allowColors'),allowVideo:readField('studio','allowVideo'),guidedQuestions:readField('studio','guidedQuestions')},
+  invites:{normal:readField('invites','normal'),special:readField('invites','special'),maxInvites:readField('invites','maxInvites','number'),normalPoints:readField('invites','normalPoints','number'),specialPoints:readField('invites','specialPoints','number')},
+  leaderboard:{individual:readField('leaderboard','individual'),teams:readField('leaderboard','teams'),showInvites:readField('leaderboard','showInvites'),showScore:readField('leaderboard','showScore')},
+  organizer:rulesFor(c).organizer
+ };
+ return c;
 }
 function savePermissions(keepPreview=false){
  if(role!=='central')return;
@@ -1124,19 +1162,8 @@ function savePermissions(keepPreview=false){
   for(let group=el.closest('details');group;group=group.parentElement.closest('details'))group.open=true;
   el.reportValidity();return false;
  }
- const values=Object.fromEntries(controls.map(el=>[el.dataset.content,el.value.trim()]));
- const {title,description,base,defaultText,teams,...content}=values;
- if(!title){showConfigSection('intro');const input=controls.find(el=>el.dataset.content==='title');input.closest('details').open=true;input.focus();toast('نام پویش را وارد کنید.');return false}
- c.teams=[...new Set(teams.split(/[,،]/).map(name=>name.trim()).filter(Boolean))];c.title=title;c.description=description;c.base=Number(base);c.defaultText=defaultText;
- c.studentContent={...c.studentContent,...content,counter:readField('display','counter'),showCards:readField('display','showCards')};
- delete studentGuidedQuiz[c.id];
- c.permissions={
-  student:{studio:readField('student','studio'),invites:readField('student','invites'),leaderboard:readField('student','leaderboard')},
-  studio:{showName:readField('studio','showName'),showText:readField('studio','showText'),allowPhoto:rulesFor(c).studio.allowPhoto,allowColors:readField('studio','allowColors'),allowVideo:readField('studio','allowVideo'),guidedQuestions:readField('studio','guidedQuestions')},
-  invites:{normal:readField('invites','normal'),special:readField('invites','special'),maxInvites:readField('invites','maxInvites','number'),normalPoints:readField('invites','normalPoints','number'),specialPoints:readField('invites','specialPoints','number')},
-  leaderboard:{individual:readField('leaderboard','individual'),teams:readField('leaderboard','teams'),showInvites:readField('leaderboard','showInvites'),showScore:readField('leaderboard','showScore')},
-  organizer:rulesFor(c).organizer
- };
+ if(!controls.find(el=>el.dataset.content==='title').value.trim()){showConfigSection('intro');const input=controls.find(el=>el.dataset.content==='title');input.closest('details').open=true;input.focus();toast('نام پویش را وارد کنید.');return false}
+ Object.assign(c,campaignDraft(c,$('view-permissions')));delete studentGuidedQuiz[c.id];
  if(!save())return false;toast(`تنظیمات «${c.title}» ذخیره شد.`);if(!keepPreview)renderPermissions();$('configStatus').textContent='ذخیره شد';return true;
 }
 function applyStudioRules(){
@@ -1618,7 +1645,7 @@ if(studentPreview&&routeParams.get('managed')==='1'&&window.parent!==window){
  window.addEventListener('message',e=>{
   if(e.source!==window.parent||e.origin!==location.origin)return;
   if(e.data?.type==='manager-mode'){mode=e.data.mode;document.body.dataset.managerMode=mode;displayStats()}
-  if(e.data?.type==='manager-jump')jumpTo(e.data.key);
+  if(e.data?.type==='manager-jump'){if(Object.hasOwn(cardsFor(campaign),e.data.art))studentTheme=e.data.art;jumpTo(e.data.key)}
   if(e.data?.type==='manager-edit'&&mode==='edit')window.parent.postMessage({type:'manager-stage',...stage()},targetOrigin);
   if(e.data?.type==='manager-refresh'&&e.data.campaign?.id===campaign.id){
    Object.assign(campaign,e.data.campaign);guidedQuizFor(campaign.id).suggestions=[];navigate(view);displayStats();
