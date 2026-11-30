@@ -375,6 +375,15 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 /* Keep unfinished navigation and footer out of the first paint. */
 .app-booting{background:#0c1611}
 .app-booting .app{display:none}
+
+/* The central manager uses the full page while sharing the app shell. */
+body[data-role="central"] :is(#sidebar,.topbar,.copyright,#studentBottomNav){display:none}
+body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
+#view-permissions>.section-head{margin:0;padding:14px clamp(12px,3vw,36px);background:#fff;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+#view-permissions>.config-top{padding-inline:clamp(12px,3vw,36px);margin-block:12px}
+#view-permissions>.split-manager{border:0;border-top:1px solid #d8e3df;border-radius:0;min-height:calc(100vh - 150px)}
+#view-permissions .manager-controls{align-self:stretch}
+
 body[data-role="student"] .copyright{display:none}
 .config-group{border:1px solid #d9d5e4;border-radius:10px;padding:10px 12px;margin:0}
 .config-question-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
@@ -985,7 +994,7 @@ function renderPermissions(){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  $('view-permissions').innerHTML=`
- ${sectionHead('مدیریت پویش','پویش را انتخاب کنید تا نمای دانش‌آموز، آمار و پوسترهای آن را ببینید.',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
+ ${sectionHead('مدیریت پویش','',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
  <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign">${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
  <div class="split-manager">
  <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
