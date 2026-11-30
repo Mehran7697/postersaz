@@ -388,6 +388,11 @@ body[data-role="student"] .copyright{display:none}
 .config-stats-filters label:first-child{min-width:min(100%,180px)}
 .config-stats-filters select{margin-top:4px}
 #configClickStats [hidden]{display:none!important}
+.manager-workspace{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px;align-items:start}
+.manager-workspace iframe{width:100%;height:min(72vh,760px);min-height:360px;border:0;border-radius:14px;background:#101b14;margin-top:12px}
+.manager-list-title{margin-top:24px!important}#managedPosters{max-height:55vh;overflow:auto}#managedPosters article{border-top:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere}
+#managePosterForm label{display:grid;gap:5px;margin-bottom:14px}#managePosterForm textarea{min-height:100px}
+@media(max-width:800px){.manager-workspace{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="app-booting" data-role="student">
@@ -607,6 +612,7 @@ function recordGeneratedPoster(c){
  if(versions.has(version))return;
  const data=readCampaignAnalytics(c);
  data.generatedPosters=(Number(data.generatedPosters)||0)+1;
+ (data.generatedItems||=[]).unshift({id:crypto.randomUUID(),author:$('studioName')?.value.trim()||'بدون نام',text:$('studioText')?.value.trim()||c.defaultText,date:Date.now()});
  try{localStorage.setItem(STORE+'-analytics-'+c.id,JSON.stringify(data))}catch{return}
  versions.add(version);
  generatedPosterVersions.set(c.id,versions);
@@ -780,7 +786,7 @@ function studentCover(c,key,defaultArt){
  return /^data:image\/(?:jpeg|png|webp);base64,[\w+/=]+$/i.test(photo)?photo:(STUDENT_ASSETS[defaultArt]||'');
 }
 function campaignHasCards(c){return c.studentContent?.showCards??studentCampaignArt(c)}
-let configSection='intro';
+let configSection='workspace';
 function designSettings(c){
  const field=(key,label,value,type='text',max=180)=>`<label class="field">${esc(label)}<input class="form-control" data-content="${key}" type="${type}" maxlength="${max}" ${type==='number'?'min="0" step="1" max="999999999"':''} value="${esc(value)}"></label>`;
  const group=(title,body)=>`<details class="config-group"><summary>${esc(title)}</summary><div class="config-fields">${body}</div></details>`;
@@ -853,16 +859,79 @@ function exportStudentSettings(){
  const url=URL.createObjectURL(new Blob(['window.posterSettings = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='student-settings.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function renderManagedPosters(c){
+ const list=$('managedPosters');
+ const generated=readCampaignAnalytics(c).generatedItems||[];
+ const records=[
+  ...generated.map(post=>({post,generated:true})),
+  ...state.posts.filter(post=>post.campaignId===c.id).map(post=>({post,generated:false}))
+ ].sort((a,b)=>b.post.date-a.post.date);
+ list.innerHTML=records.map(({post},i)=>`<article><strong>${esc(post.author)}</strong><p>${esc(post.text)}</p>
+  <button type="button" class="btn btn-soft btn-sm" data-edit="${i}">ویرایش</button>
+  <button type="button" class="btn btn-ghost btn-sm" data-remove="${i}">حذف</button></article>`).join('')||'<p>هنوز پوستری برای نمایش در این مرورگر ذخیره نشده است.</p>';
+ list.onclick=event=>{
+  const button=event.target.closest('[data-edit],[data-remove]');
+  if(!button||role!=='central')return;
+  const removing=button.hasAttribute('data-remove');
+  const record=records[removing?button.dataset.remove:button.dataset.edit];
+  const {post}=record;
+  showModal(`<form id="managePosterForm"><h3>${removing?'حذف پوستر':'ویرایش پوستر'}</h3>
+   ${removing?`<p>پوستر «${esc(post.author)}» حذف شود؟</p><blockquote>${esc(post.text)}</blockquote>`:
+   `<label>نام نمایشی<input class="form-control" name="author" required maxlength="30" value="${esc(post.author)}"></label>
+    <label>متن پوستر<textarea class="form-control" name="text" required maxlength="140">${esc(post.text)}</textarea></label>`}
+   <div class="row-flex"><button class="btn ${removing?'btn-red':'btn-primary'}" type="submit">${removing?'حذف پوستر':'ذخیره'}</button>
+   <button type="button" class="btn btn-ghost" data-action="close-modal">انصراف</button></div></form>`);
+  const form=$('managePosterForm');
+  form.querySelector(removing?'[data-action="close-modal"]':'input').focus();
+  form.onsubmit=e=>{
+   e.preventDefault();
+   if(role!=='central')return;
+   const data=record.generated?readCampaignAnalytics(c):null;
+   const posts=record.generated?(data.generatedItems||[]):state.posts;
+   const index=posts.findIndex(item=>item.id===post.id&&(record.generated||item.campaignId===c.id));
+   if(index>=0){
+    const updated=posts.slice();
+    if(removing)updated.splice(index,1);
+    else{
+     const author=form.elements.author.value.trim(),text=form.elements.text.value.trim();
+     if(!author||!text){toast('نام و متن پوستر را وارد کنید.');return}
+     updated[index]={...posts[index],author,text};
+    }
+    if(record.generated){
+     data.generatedItems=updated;
+     try{localStorage.setItem(STORE+'-analytics-'+c.id,JSON.stringify(data))}catch{toast('ذخیره انجام نشد.');return}
+    }else{
+     state.posts=updated;
+     if(!save()){state.posts=posts;return}
+    }
+   }
+   closeModal();
+   renderManagedPosters(c);
+   const counts=document.querySelectorAll('.manager-workspace dd');
+   counts[0].textContent=fmt(campaignPosterCount(c));
+   counts[1].textContent=fmt(state.posts.filter(item=>item.campaignId===c.id).length);
+   document.querySelector('[data-config-page="stats"]').innerHTML=campaignAnalyticsHTML(c);
+   bindClickStats();
+   toast(removing?'پوستر حذف شد.':'تغییرات پوستر ذخیره شد.');
+  };
+ };
+}
 function renderPermissions(){
  if(role!=='central')return;
  const c=state.campaigns.find(x=>x.id===configCampaignId)||state.campaigns[0];
  configCampaignId=c.id;
  const p=rulesFor(c),fields=designSettings(c);
- const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',stats:'آمار',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
+ const sections={workspace:'نمای مدیر',intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',stats:'آمار',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  $('view-permissions').innerHTML=`
- ${sectionHead('تنظیمات پنل دانش‌آموز','پویش را انتخاب کنید و بخش‌های آن را ویرایش کنید.',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
+ ${sectionHead('مدیریت پویش','پویش را انتخاب کنید تا نمای دانش‌آموز، آمار و پوسترهای آن را ببینید.',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
  <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}</option>`).join('')}</select></label></div>
  <nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav>
+ <section class="config-page manager-workspace" data-config-page="workspace">
+  <div class="card setting-panel"><div class="row-flex"><h3>نمای دانش‌آموز</h3><button type="button" class="btn btn-soft btn-sm" data-config-step="intro">ویرایش صفحهٔ شروع</button></div>
+   ${c.enabled===false?'<p>این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</div>
+  <aside class="card setting-panel"><h3>آمار همین مرورگر</h3><dl class="config-stats-cards"><div><dt>پوستر ساخته‌شده</dt><dd>${fmt(campaignPosterCount(c))}</dd></div><div><dt>پوستر ثبت‌شده</dt><dd>${fmt(state.posts.filter(post=>post.campaignId===c.id).length)}</dd></div></dl>
+   <button type="button" class="btn btn-ghost" data-config-step="stats">جزئیات آمار</button><h3 class="manager-list-title">پوسترهای پویش</h3><div id="managedPosters"></div></aside>
+ </section>
  <section class="card setting-panel config-page" data-config-page="intro"><div class="row-flex"><h3>صفحهٔ شروع</h3><a class="btn btn-ghost" id="configPublicLink" target="_blank" rel="noopener">لینک عمومی پویش</a></div><div class="config-intro"><div class="config-fields">${fields.intro}</div><aside class="config-preview"><small>پیش‌نمایش صفحهٔ شروع</small><p id="cfg-preview-campaign"></p><h3 id="cfg-preview-title"></h3><p id="cfg-preview-intro"></p><span class="config-preview-start" id="cfg-preview-start"></span><div id="cfg-preview-counter"><strong id="cfg-preview-count"></strong><span id="cfg-preview-label"></span></div></aside></div></section>
  <section class="card setting-panel config-page" data-config-page="design"><h3>طراحی پوستر</h3><div class="config-fields">${fields.design}</div></section>
  <section class="card setting-panel config-page" data-config-page="questions"><h3>سؤال‌ها و جمله‌های پیشنهادی</h3><div class="config-fields">${fields.questions}</div></section>
@@ -908,8 +977,13 @@ function renderPermissions(){
  };
  const previewLink=$('configStudentPreview');
  const publicLink=new URL(/\/admin(?:\/index\.html|\/)?$/.test(location.pathname)?'../':'./',location.href);
+ if(location.protocol==='file:')publicLink.pathname+='index.html';
  publicLink.searchParams.set('campaign',c.id);
  $('configPublicLink').href=publicLink.href;
+ publicLink.searchParams.set('preview','1');
+ previewLink.href=publicLink.href;
+ if($('managerPreview'))$('managerPreview').dataset.src=publicLink.href;
+ renderManagedPosters(c);
  previewLink.onclick=e=>{if(dirty){e.preventDefault();toast('برای پیش‌نمایش، اول تغییرات را ذخیره کنید.')}};
  panel.querySelectorAll('[data-config-step]').forEach(button=>button.onclick=()=>showConfigSection(button.dataset.configStep));
  const updatePreview=()=>{
@@ -940,6 +1014,8 @@ function renderPermissions(){
 }
 function showConfigSection(key){
  configSection=key;
+ const frame=$('managerPreview');
+ if(key==='workspace'&&frame&&!frame.hasAttribute('src'))frame.src=frame.dataset.src;
  $('view-permissions').querySelectorAll('[data-config-page]').forEach(page=>page.hidden=page.dataset.configPage!==key);
  $('view-permissions').querySelectorAll('[data-config-step]').forEach(button=>button.setAttribute('aria-current',button.dataset.configStep===key?'true':'false'));
 }
