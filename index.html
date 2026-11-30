@@ -843,9 +843,9 @@ function bindCampaignImages(panel){
   if(!pendingImage)return;
   const ctx=eraseCanvas.getContext('2d');eraseCanvas.width=pendingImage.canvas.width;eraseCanvas.height=pendingImage.canvas.height;
   ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,eraseCanvas.width,eraseCanvas.height);ctx.drawImage(pendingImage.canvas,0,0);
-  $('.transparency-copy')?.setAttribute('hidden','');$('.transparency-editor').hidden=false;$('transparencyNext').hidden=true;
+  transparencyDialog.querySelector('.transparency-copy')?.setAttribute('hidden','');transparencyDialog.querySelector('.transparency-editor').hidden=false;$('transparencyNext').hidden=true;
  };
- $('eraseCancel').onclick=()=>{$('.transparency-editor').hidden=true;$('.transparency-copy').removeAttribute('hidden');$('transparencyNext').hidden=false};
+ $('eraseCancel').onclick=()=>{transparencyDialog.querySelector('.transparency-editor').hidden=true;transparencyDialog.querySelector('.transparency-copy').removeAttribute('hidden');$('transparencyNext').hidden=false};
  $('eraseCanvas').onpointerdown=event=>{painting=true;eraseCanvas.setPointerCapture(event.pointerId);const point=toPoint(event);eraseAt(point,point)};
  $('eraseCanvas').onpointermove=event=>{if(!painting)return;const point=toPoint(event);eraseAt(toPoint({clientX:event.clientX-event.movementX,clientY:event.clientY-event.movementY}),point)};
  $('eraseCanvas').onpointerup=()=>{painting=false};
@@ -854,9 +854,8 @@ function bindCampaignImages(panel){
   if(!pendingImage)return;
   pendingImage.photo.value=eraseCanvas.toDataURL('image/png');pendingImage.preview.src=pendingImage.photo.value;pendingImage.preview.hidden=false;
   pendingImage.photo.dispatchEvent(new Event('input',{bubbles:true}));pendingImage=null;transparencyDialog.close();
-  $('.transparency-editor').hidden=true;$('.transparency-copy').removeAttribute('hidden');$('transparencyNext').hidden=false;
+  transparencyDialog.querySelector('.transparency-editor').hidden=true;transparencyDialog.querySelector('.transparency-copy').removeAttribute('hidden');$('transparencyNext').hidden=false;
  };
- panel.querySelectorAll('[data-art-file]').forEach(input=>{
  panel.querySelectorAll('[data-art-file]').forEach(input=>{
   const key=input.dataset.artFile,select=panel.querySelector('[data-art-select="'+key+'"]'),preview=panel.querySelector('[data-art-preview="'+key+'"]'),photo=panel.querySelector('[data-content="'+key+'Photo"]');
   const clear=panel.querySelector('[data-art-clear="'+key+'"]');
