@@ -626,7 +626,7 @@ function campaignParticipantsHTML(c){
 function posterAuthorsTable(authors){
  return `<section class="card module-box poster-authors"><h4>تعداد پوسترهای هر سازنده</h4>${authors.length?`<div class="table-wrap"><table class="table"><thead><tr><th scope="col">نام نمایشی</th><th scope="col">تعداد پوسترهای ثبت‌شده</th></tr></thead><tbody>${authors.map(({name,count})=>`<tr><td class="name">${esc(name)}</td><td>${fmt(count)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">هنوز پوستری ثبت نشده است.</p>'}</section>`;
 }
-function save(){try{localStorage.setItem(STORE,JSON.stringify(state));return true}catch(e){toast('حافظه مرورگر پر شده است؛ داده‌های حجیم ذخیره نمی‌شوند.')}}
+function save(){if(studentPreview)return true;try{localStorage.setItem(STORE,JSON.stringify(state));return true}catch(e){toast('حافظه مرورگر پر شده است؛ داده‌های حجیم ذخیره نمی‌شوند.')}}
 function toast(s){const el=$('toast');el.textContent=s;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),3500)}
 function sectionHead(title,desc,action=''){return`<div class="section-head"><div><h3>${title}</h3><p>${desc}</p></div>${action}</div>`}
 function renderOverview(){const count=state.campaigns.reduce((a,c)=>a+campTotal(c),0);const {total,authors}=posterStats(state.posts);const approved=state.posts.filter(p=>p.status==='approved').length;const top=state.campaigns.slice(0,3);$('view-overview').innerHTML=`<div class="hero"><div class="hero-copy"><span class="hero-kicker">✦ خلاقیت، مشارکت، انتشار</span><h2>هر پوستر، شروع یک جریان تازه!</h2><p>پویش بساز، با یک هویت بصری مشترک محتوا تولید کن و دوستانت را در دنیای شاد به چالش دعوت کن.</p><div class="row-flex"><button class="btn btn-white" data-nav="studio">✦ شروع ساخت پوستر</button><button class="btn btn-ghost" style="background:transparent;color:white;border-color:#ffffff78" data-nav="campaigns">مشاهده پویش‌ها</button></div></div><div class="hero-art"><div class="fly"></div><div class="fly"></div><span class="poster-icon">🖼️</span></div></div><div class="stats-grid poster-stats">${statHTML('مشارکت در پویش‌های نمونه',fmt(count),'♙','bg-violet','آمار اولیه، نمایشی')}${statHTML('پویش فعال',fmt(state.campaigns.length),'▤','bg-blue','قابل تنظیم')}${statHTML('کل پوسترهای ثبت‌شده',fmt(total),'✦','bg-orange','شامل داده‌های آزمایشی')}${statHTML('سازندگان یکتا',fmt(authors.length),'♙','bg-violet','بر اساس ثبت‌های این مرورگر')}${statHTML('محتوای تأییدشده',fmt(approved),'♥','bg-mint','با نظارت مرکزی')}</div>${posterAuthorsTable(authors)}${sectionHead('پویش‌های فعال','یک پویش را انتخاب کن و پوستر اختصاصی‌ات را بساز.',`<button class="btn btn-ghost btn-sm" data-nav="campaigns">مشاهده همه پویش‌ها ←</button>`)}<div class="grid-campaigns">${top.map(campaignHTML).join('')}</div><div style="height:24px"></div><div class="two-col"><div class="card module-box"><div class="section-head"><div><h3 style="font-size:15px">آخرین فعالیت‌ها</h3><p>نمونه‌ای از محتوای منتشرشده</p></div><button class="btn btn-soft btn-sm" data-nav="feed">مشاهده فید</button></div><div class="table-wrap"><table class="table"><thead><tr><th>شرکت‌کننده</th><th>پویش</th><th>محبوبیت</th><th>وضعیت</th></tr></thead><tbody>${state.posts.slice().filter(p=>p.status==='approved').sort((a,b)=>b.date-a.date).slice(0,5).map(p=>`<tr><td class="name">${esc(p.author)}</td><td>${esc(getCamp(p.campaignId).title)}</td><td>♥ ${fmt(p.likes)}</td><td><span class="pill pill-green">منتشر شده</span></td></tr>`).join('')}</tbody></table></div></div><div class="card module-box"><h4>مسیرهای اصلی پوسترساز</h4><div class="mini-list">${[['🎨','ساخت محتوای شخصی','عکس، متن و خروجی پوستر'],['🔗','دعوت و مشارکت','پیوند اختصاصی و دعوت موفق'],['🏆','رقابت و امتیاز','لیدربرد و قرعه‌کشی'],['🛡️','نظارت مرکزی','تأیید محتوا و دسترسی‌ها']].map(x=>`<div class="mini-item"><span class="bubble">${x[0]}</span><div class="txt"><strong>${x[1]}</strong><small>${x[2]}</small></div></div>`).join('')}</div></div></div>`}
@@ -671,6 +671,7 @@ function eligibleCampaigns(){
 function roleAllowedViews(){
   if(role==='central')return ['permissions'];
   if(role==='org')return ['org-results'];
+  if(!eligibleCampaigns().length||state.campaigns.some(c=>c.id===requestedCampaign&&c.enabled===false))return [];
   const r=rulesFor(state.selectedCampaign).student;
   return ['studio','invites','leaderboard'].filter(v=>r[v]);
 }
@@ -924,10 +925,10 @@ function renderPermissions(){
  const sections={workspace:'نمای مدیر',intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',stats:'آمار',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  $('view-permissions').innerHTML=`
  ${sectionHead('مدیریت پویش','پویش را انتخاب کنید تا نمای دانش‌آموز، آمار و پوسترهای آن را ببینید.',`<button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
- <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}</option>`).join('')}</select></label></div>
+ <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label></div>
  <nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav>
  <section class="config-page manager-workspace" data-config-page="workspace">
-  <div class="card setting-panel"><div class="row-flex"><h3>نمای دانش‌آموز</h3><button type="button" class="btn btn-soft btn-sm" data-config-step="intro">ویرایش صفحهٔ شروع</button></div>
+  <div class="card setting-panel"><div class="row-flex"><h3>نمای دانش‌آموز</h3><button type="button" class="btn btn-soft btn-sm" data-config-step="intro">ویرایش صفحهٔ شروع</button><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign">${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
    ${c.enabled===false?'<p>این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</div>
   <aside class="card setting-panel"><h3>آمار همین مرورگر</h3><dl class="config-stats-cards"><div><dt>پوستر ساخته‌شده</dt><dd>${fmt(campaignPosterCount(c))}</dd></div><div><dt>پوستر ثبت‌شده</dt><dd>${fmt(state.posts.filter(post=>post.campaignId===c.id).length)}</dd></div></dl>
    <button type="button" class="btn btn-ghost" data-config-step="stats">جزئیات آمار</button><h3 class="manager-list-title">پوسترهای پویش</h3><div id="managedPosters"></div></aside>
@@ -984,6 +985,13 @@ function renderPermissions(){
  previewLink.href=publicLink.href;
  if($('managerPreview'))$('managerPreview').dataset.src=publicLink.href;
  renderManagedPosters(c);
+ $('toggleCampaign').onclick=()=>{
+  const removing=c.enabled!==false;
+  if((removing||dirty)&&!window.confirm((dirty?'تغییرات ذخیره‌نشده کنار گذاشته می‌شوند. ':'')+(removing?'پویش «'+c.title+'» از نمای دانش‌آموز حذف شود؟ آمار آن حفظ می‌شود.':'پویش بازیابی شود؟')))return;
+  const previous=c.enabled;c.enabled=!removing;
+  if(!save()){c.enabled=previous;return}
+  renderPermissions();
+ };
  previewLink.onclick=e=>{if(dirty){e.preventDefault();toast('برای پیش‌نمایش، اول تغییرات را ذخیره کنید.')}};
  panel.querySelectorAll('[data-config-step]').forEach(button=>button.onclick=()=>showConfigSection(button.dataset.configStep));
  const updatePreview=()=>{
