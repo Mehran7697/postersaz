@@ -387,6 +387,14 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 .manager-summary>div,.manager-users {background:white;border:1px solid var(--rule);border-radius:14px;padding:16px}
 .manager-summary dd {font-size:32px;font-weight:bold;margin:8px 0 0}
 .campaign-home .users-heading,.user-grant-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.users-action-icon {display:none}
+@media(max-width:720px){
+ .users-heading #userSearchToggle,.users-heading #userAdd {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;position:relative}
+ .users-action-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .users-action-icon {display:block;font-size:26px;line-height:1}
+ .users-search-icon {position:relative;width:14px;height:14px;border:2px solid currentColor;border-radius:50%;margin:0 3px 3px 0}
+ .users-search-icon::after {content:"";position:absolute;width:7px;height:2px;background:currentColor;top:10px;left:9px;transform:rotate(45deg);transform-origin:left center}
+}
 #userSearch {width:100%;margin-block:12px}
 #userSearch[hidden] {display:none}
 .user-record {background:white;border:1px solid var(--rule);border-radius:14px;padding:16px;margin-block:12px;overflow-wrap:anywhere}
@@ -1415,7 +1423,7 @@ function renderManagerUsers(content,campaigns){
   if(!accounts.has(grant.account))accounts.set(grant.account,[]);
   accounts.get(grant.account).push(grant);
  }
- content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch">جست‌وجو</button> <button type="button" class="btn btn-primary" id="userAdd" ${campaigns.length?'':'disabled'}>افزودن کاربر</button></div></header>
+ content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch"><span class="users-action-icon users-search-icon" aria-hidden="true"></span><span class="users-action-label">جست‌وجو</span></button> <button type="button" class="btn btn-primary" id="userAdd" ${campaigns.length?'':'disabled'}><span class="users-action-icon" aria-hidden="true">+</span><span class="users-action-label">افزودن کاربر</span></button></div></header>
  <input type="search" class="form-control" id="userSearch" aria-label="جست‌وجوی نام کاربری" placeholder="نام کاربر را بنویسید…" hidden><div id="userResults"></div>`;
  const search=$('userSearch'),toggle=$('userSearchToggle');
  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
