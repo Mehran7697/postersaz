@@ -455,7 +455,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 .campaign-status-tabs small {display:inline-block;padding:0 6px;background:#dce8e3;color:var(--forest);border-radius:12px}
 .campaign-tiles {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(256px,100%),1fr));gap:18px}
 .campaign-tiles article {min-width:0;display:flex;flex-direction:column;background:white;border:1px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #183c320a}
-.tile-open {flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:transparent;text-align:start;color:inherit;width:100%;padding:0 0 14px}
+.tile-open {flex:1;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:stretch;gap:6px;border:0;background:transparent;text-align:start;color:inherit;width:100%;padding:0 0 14px}
 .campaign-cover {width:100%;aspect-ratio:2.4;display:block;object-fit:cover;object-position:center 35%;margin-bottom:6px}
 .empty-cover {display:grid;place-items:center;font-size:38px;background:linear-gradient(125deg,#d6e9df,#e6e8fa)}
 .tile-open strong,.tile-open>span:last-child {margin-inline:16px;overflow-wrap:anywhere}
@@ -1069,7 +1069,7 @@ function campaignHome(){
  ${[campaignHomeTab].map(status=>{
   const group=list.filter(c=>campaignStatus(c)===status);
   return `<section aria-label="${campaignLabels[status]}"><div class="campaign-tiles">${group.map(c=>`<article>
-   <div class="tile-open">${campaignCardCover(c)}<strong>${esc(c.title)}</strong><span>${fmt(campaignPosterCount(c))} مشارکت</span></div>
+   <button type="button" class="tile-open" data-design-campaign="${esc(c.id)}">${campaignCardCover(c)}<strong>${esc(c.title)}</strong><span>${fmt(campaignPosterCount(c))} مشارکت</span></button>
    <div>
    <button type="button" class="btn btn-soft" data-design-campaign="${esc(c.id)}">${status==='ended'?'گزارش':'ویرایش'}</button>
    ${status==='draft'?`<button class="btn btn-primary" data-transition="active" data-id="${esc(c.id)}">انتشار</button>`:status==='active'?`<button class="btn btn-ghost" data-transition="ended" data-id="${esc(c.id)}">پایان پویش</button>`:''}<button type="button" class="btn btn-soft campaign-manage" data-camp-access="${esc(c.id)}">مدیریت</button></div></article>`).join('')||(term?'<p role="status">پویشی با این نام پیدا نشد.</p>':'<p>پویشی در این بخش وجود ندارد.</p>')}</div></section>`;
