@@ -1415,15 +1415,20 @@ function readAssignments(){
  return JSON.parse(localStorage.getItem(accessStore)||'[]');
 }
 function grantLabel(grant){return grant?.role==='admin'?'ادمین':'ناظر'}
+const userDirectoryStore=accessStore+'-directory';
+function readUserDirectory(){
+ return JSON.parse(localStorage.getItem(userDirectoryStore)||'[]');
+}
 function renderManagerUsers(content,campaigns){
- const accounts=new Map();
+ const directory=new Map(readUserDirectory().map(user=>[user.account,user.updatedAt]));
+ const accounts=new Map([...directory.keys()].map(name=>[name,[]]));
  const byId=new Map(campaigns.map(c=>[c.id,c]));
  for(const grant of readAssignments()){
   if(!byId.has(grant.campaign))continue;
   if(!accounts.has(grant.account))accounts.set(grant.account,[]);
   accounts.get(grant.account).push(grant);
  }
- content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch"><span class="users-action-icon users-search-icon" aria-hidden="true"></span><span class="users-action-label">جست‌وجو</span></button> <button type="button" class="btn btn-primary" id="userAdd" ${campaigns.length?'':'disabled'}><span class="users-action-icon" aria-hidden="true">+</span><span class="users-action-label">افزودن کاربر</span></button></div></header>
+ content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch"><span class="users-action-icon users-search-icon" aria-hidden="true"></span><span class="users-action-label">جست‌وجو</span></button> <button type="button" class="btn btn-primary" id="userAdd"><span class="users-action-icon" aria-hidden="true">+</span><span class="users-action-label">افزودن کاربر</span></button></div></header>
  <input type="search" class="form-control" id="userSearch" aria-label="جست‌وجوی نام کاربری" placeholder="نام کاربر را بنویسید…" hidden><div id="userResults"></div>`;
  const search=$('userSearch'),toggle=$('userSearchToggle');
  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
@@ -1432,7 +1437,7 @@ function renderManagerUsers(content,campaigns){
   const items=[];
   for(const [name,grants] of accounts){
    if(!normalize(name).includes(term))continue;
-   const modified=Math.max(...grants.map(a=>a.updatedAt||0));
+   const modified=Math.max(directory.get(name)||0,...grants.map(a=>a.updatedAt||0));
    const date=modified?new Date(modified).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'}):'ثبت نشده';
    const permissions=grants.map(a=>{
     const c=byId.get(a.campaign);
@@ -1442,9 +1447,9 @@ function renderManagerUsers(content,campaigns){
     if(a.outputs)allowed.push('مشاهدهٔ خروجی‌های تأییدشده');
     return `<section><div class="user-grant-heading"><strong>${esc(c.title)} · ${grantLabel(a)}</strong><button class="btn btn-ghost" data-user-grant="${esc(c.id)}" data-account="${esc(name)}">ویرایش دسترسی</button></div><ul>${(allowed.length?allowed:['دسترسی فعالی ندارد']).map(label=>`<li>${label}</li>`).join('')}</ul></section>`;
    }).join('');
-   items.push(`<article class="user-record"><h3>${esc(name)}</h3><small>آخرین تغییر: ${date}</small>${permissions}</article>`);
+   items.push(`<article class="user-record"><h3>${esc(name)}</h3><small>آخرین تغییر: ${date}</small>${permissions||'<p>هنوز به پویشی دسترسی ندارد.</p>'}<button type="button" class="btn btn-soft" data-assign-account="${esc(name)}" ${campaigns.some(c=>!grants.some(a=>a.campaign===c.id))?'':'disabled'}>افزودن دسترسی پویش</button></article>`);
   }
-  $('userResults').innerHTML=items.join('')||(term?'<p role="status">کاربری با این نام پیدا نشد.</p>':'<p>هنوز کاربری به پویش‌ها اضافه نشده است.</p>');
+  $('userResults').innerHTML=items.join('')||(term?'<p role="status">کاربری با این نام پیدا نشد.</p>':'<p>هنوز کاربری اضافه نشده است.</p>');
  }
  toggle.onclick=()=>{
   search.hidden=!search.hidden;toggle.setAttribute('aria-expanded',String(!search.hidden));
@@ -1453,11 +1458,32 @@ function renderManagerUsers(content,campaigns){
  search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();toggle.click()}};
  search.oninput=refresh;
  $('userAdd').onclick=()=>{
-  if(campaigns.length===1){openCampaignAccess(campaigns[0]);return}
-  showModal(`<h3>افزودن کاربر</h3><form id="selectUserCampaign" class="campaign-access-form"><label>پویش<select name="campaign">${campaigns.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select></label><button class="btn btn-primary">ادامه</button></form>`);
-  $('selectUserCampaign').onsubmit=e=>{e.preventDefault();openCampaignAccess(byId.get(e.currentTarget.elements.campaign.value))};
+  showModal('<h3>افزودن کاربر</h3><form id="createUserForm" class="campaign-access-form"><label>نام کاربری<input name="account" maxlength="80" required></label><button class="btn btn-primary">ذخیره کاربر</button></form>');
+  const form=$('createUserForm');
+  form.elements.account.focus();
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const account=form.elements.account.value.trim();
+   if(!account){toast('نام کاربری را وارد کنید.');return}
+   const users=readUserDirectory();
+   if(users.some(u=>u.account===account)||readAssignments().some(a=>a.account===account)){toast('این نام کاربری قبلاً ثبت شده است.');return}
+   try{localStorage.setItem(userDirectoryStore,JSON.stringify([...users,{account,updatedAt:Date.now()}]))}
+   catch{toast('کاربر ذخیره نشد.');return}
+   closeModal();campaignHome();toast('کاربر اضافه شد.');
+  };
  };
- $('userResults').onclick=e=>{const b=e.target.closest('[data-user-grant]');if(b)openCampaignAccess(byId.get(b.dataset.userGrant),b.dataset.account)};
+ $('userResults').onclick=e=>{
+  const edit=e.target.closest('[data-user-grant]');
+  if(edit){openCampaignAccess(byId.get(edit.dataset.userGrant),edit.dataset.account);return}
+  const add=e.target.closest('[data-assign-account]');
+  if(!add)return;
+  const name=add.dataset.assignAccount;
+  const available=campaigns.filter(c=>!accounts.get(name).some(a=>a.campaign===c.id));
+  if(available.length===1){openCampaignAccess(available[0],name);return}
+  if(!available.length)return;
+  showModal(`<h3>افزودن دسترسی پویش · ${esc(name)}</h3><form id="selectUserCampaign" class="campaign-access-form"><label>پویش<select name="campaign">${available.map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join('')}</select></label><button class="btn btn-primary">ادامه</button></form>`);
+  $('selectUserCampaign').onsubmit=event=>{event.preventDefault();openCampaignAccess(byId.get(event.currentTarget.elements.campaign.value),name)};
+ };
  refresh();
 }
 function openCampaignAccess(c,accountName=''){
@@ -1467,8 +1493,8 @@ function openCampaignAccess(c,accountName=''){
  showModal(`<h3>مدیریت دسترسی · ${esc(c.title)}</h3>
  <form id="grantForm" class="campaign-access-form">
  ${grants.length?`<label>حساب‌های این پویش<select name="existing"><option value="">افزودن حساب</option>${grants.map(a=>`<option value="${esc(a.account)}" ${a===current?'selected':''}>${esc(a.account)} · ${grantLabel(a)}</option>`).join('')}</select></label>`:''}
- <label>حساب برگزارکننده<input name="account" list="knownOrganizers" maxlength="80" ${current?'readonly':''} required value="${esc(current?.account||'')}" placeholder="نام کاربری"></label>
- <datalist id="knownOrganizers">${[...new Set(assignments.map(a=>a.account))].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+ <label>حساب برگزارکننده<input name="account" list="knownOrganizers" maxlength="80" ${accountName?'readonly':''} required value="${esc(accountName)}" placeholder="نام کاربری"></label>
+ <datalist id="knownOrganizers">${[...new Set([...readUserDirectory().map(u=>u.account),...assignments.map(a=>a.account)])].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
  <label>نقش حساب<select name="accountRole"><option value="observer">ناظر</option><option value="admin" ${current?.role==='admin'?'selected':''}>ادمین</option></select></label><small>ادمین می‌تواند نام و توضیحات همین پویش را ویرایش کند. ناظر فقط بخش‌های انتخاب‌شده را می‌بیند.</small>
  <fieldset><legend>این حساب چه ببیند؟</legend>
  <label><input type="checkbox" name="participants" ${current?.participants?'checked':''}> تعداد شرکت‌کنندگان</label>
