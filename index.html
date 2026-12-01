@@ -452,7 +452,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 /* The central manager uses the full page while sharing the app shell. */
 body[data-role="central"] :is(#sidebar,.topbar,#studentBottomNav){display:none}
 body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
-#managerContent>.config-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--rule);border-radius:14px}
+#managerContent>.config-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--rule);border-radius:14px}
 .config-campaign-picker{display:grid;gap:5px;max-width:440px;min-width:0}
 .config-campaign-picker label{font-size:13px;font-weight:700;color:var(--forest)}
 .config-campaign-picker select{min-width:0;min-height:44px;text-overflow:ellipsis}
