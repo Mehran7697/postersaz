@@ -387,11 +387,14 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 .manager-summary>div,.manager-users {background:white;border:1px solid var(--rule);border-radius:14px;padding:16px}
 .manager-summary dd {font-size:32px;font-weight:bold;margin:8px 0 0}
 .campaign-home .users-heading,.user-grant-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.users-action-icon {display:none}
+.campaign-editor-heading {justify-content:space-between;gap:8px}
+.campaign-editor-heading h3 {margin:0}
+.campaign-editor-actions {display:flex;align-items:center;gap:6px;flex-shrink:0}
+.admin-action-icon {display:none}
 @media(max-width:720px){
- .users-heading #userSearchToggle,.users-heading #userAdd {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;position:relative}
- .users-action-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .users-action-icon {display:block;font-size:26px;line-height:1}
+ .users-heading #userSearchToggle,.users-heading #userAdd,.campaign-editor-actions .btn {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;position:relative}
+ .admin-action-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .admin-action-icon {display:block;font-size:26px;line-height:1}
  .users-search-icon {position:relative;width:14px;height:14px;border:2px solid currentColor;border-radius:50%;margin:0 3px 3px 0}
  .users-search-icon::after {content:"";position:absolute;width:7px;height:2px;background:currentColor;top:10px;left:9px;transform:rotate(45deg);transform-origin:left center}
 }
@@ -1129,7 +1132,13 @@ function renderPermissions(){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  $('view-permissions').innerHTML=`
- ${sectionHead('مدیریت پویش','',`<button id="returnHome" class="btn btn-ghost">بازگشت به پویش‌ها</button> <button class="btn btn-primary" data-action="new-campaign">+ پویش جدید</button>`)}
+ <header class="section-head campaign-editor-heading">
+  <h3>مدیریت پویش</h3>
+  <div class="campaign-editor-actions">
+   <button type="button" id="returnHome" class="btn btn-ghost"><span class="admin-action-icon" aria-hidden="true">→</span><span class="admin-action-label">بازگشت به پویش‌ها</span></button>
+   <button type="button" class="btn btn-primary" data-action="new-campaign"><span class="admin-action-icon" aria-hidden="true">+</span><span class="admin-action-label">پویش جدید</span></button>
+  </div>
+ </header>
  <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign">${state.campaigns.map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign">${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
  <div class="split-manager">
  <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
@@ -1428,7 +1437,7 @@ function renderManagerUsers(content,campaigns){
   if(!accounts.has(grant.account))accounts.set(grant.account,[]);
   accounts.get(grant.account).push(grant);
  }
- content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch"><span class="users-action-icon users-search-icon" aria-hidden="true"></span><span class="users-action-label">جست‌وجو</span></button> <button type="button" class="btn btn-primary" id="userAdd"><span class="users-action-icon" aria-hidden="true">+</span><span class="users-action-label">افزودن کاربر</span></button></div></header>
+ content.innerHTML=`<header class="users-heading"><h2>مدیریت کاربران</h2><div><button type="button" class="btn btn-ghost" id="userSearchToggle" aria-expanded="false" aria-controls="userSearch"><span class="admin-action-icon users-search-icon" aria-hidden="true"></span><span class="admin-action-label">جست‌وجو</span></button> <button type="button" class="btn btn-primary" id="userAdd"><span class="admin-action-icon" aria-hidden="true">+</span><span class="admin-action-label">افزودن کاربر</span></button></div></header>
  <input type="search" class="form-control" id="userSearch" aria-label="جست‌وجوی نام کاربری" placeholder="نام کاربر را بنویسید…" hidden><div id="userResults"></div>`;
  const search=$('userSearch'),toggle=$('userSearchToggle');
  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
