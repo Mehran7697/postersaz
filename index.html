@@ -379,7 +379,21 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  --forest:#143f38; --rule:#d7e3df; --muted:#526963;
  max-width:1200px; margin:auto; padding:clamp(16px,4vw,48px); color:#16342f;
 }
+.manager-layout {display:grid;grid-template-columns:180px minmax(0,1fr);align-items:start;gap:clamp(16px,3vw,36px)}
+.manager-sections {position:sticky;top:16px;display:grid;gap:4px;padding:8px;background:white;border:1px solid var(--rule);border-radius:16px}
+.manager-sections button {border:0;background:transparent;color:var(--forest);text-align:start;font:inherit;min-height:44px;padding:8px 12px;border-radius:10px}
+.manager-sections button[aria-current] {background:var(--forest);color:white;font-weight:bold}
+.manager-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.manager-summary>div,.manager-users {background:white;border:1px solid var(--rule);border-radius:14px;padding:16px}
+.manager-summary dd {font-size:32px;font-weight:bold;margin:8px 0 0}
+.manager-users {list-style:none;padding-block:0}
+.manager-users li {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;flex-wrap:wrap}
+.manager-users li+li {border-top:1px solid var(--rule)}
+.manager-users small {display:block;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:720px){.manager-layout{grid-template-columns:minmax(0,1fr)}.manager-sections{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.manager-sections button{text-align:center;padding:6px 2px;font-size:13px}}
 .campaign-home header {display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:16px}
+#campaignSearchToggle {margin-inline-start:auto;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#campaignSearch {box-sizing:border-box;width:100%;margin-top:12px;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:12px;font:inherit}
 .campaign-home h2 {margin:0;font-size:clamp(22px,3vw,32px);line-height:1.5}
 .campaign-home .campaign-add {align-self:center;background:var(--forest);color:white;min-height:44px;box-shadow:none}
 .campaign-status-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule);margin-bottom:20px}
@@ -393,7 +407,9 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 .empty-cover {display:grid;place-items:center;font-size:38px;background:linear-gradient(125deg,#d6e9df,#e6e8fa)}
 .tile-open strong,.tile-open>span:last-child {margin-inline:16px;overflow-wrap:anywhere}
 .tile-open strong {font-size:17px;line-height:1.6}.tile-open>span:last-child {font-size:13px;color:var(--muted)}
-.campaign-tiles article>div:not(:empty) {display:flex;align-items:center;gap:8px;border-top:1px solid var(--rule);padding:8px 14px}
+.campaign-access-form,.campaign-access-form fieldset,.campaign-access-form>label {display:grid;gap:12px}.campaign-access-form fieldset {border:1px solid #cad7d1;border-radius:12px;padding:12px}.campaign-access-form input:not([type=checkbox]) {width:100%;padding:10px;font:inherit}.campaign-access-form input[type=checkbox]{width:auto}
+.campaign-tiles .campaign-manage {margin-inline-start:auto}
+.campaign-tiles article>div:not(:empty) {display:flex;flex-wrap:wrap;margin-top:auto;align-items:center;gap:8px;border-top:1px solid var(--rule);padding:8px 14px}
 .campaign-tiles .btn {min-height:44px;padding:7px 14px}
 .campaign-tiles>p {grid-column:1/-1;text-align:center;background:white;color:var(--muted);padding:24px;border:1px dashed var(--rule);border-radius:12px}
 .campaign-home button:focus-visible {outline:3px solid #288670;outline-offset:-3px}
@@ -512,8 +528,10 @@ if(publishedSettings?.revision&&Array.isArray(publishedSettings.campaigns)&&publ
 }
 let role=(new URLSearchParams(location.search).get('role')||'student'),view='studio',photoImage=null,posterVariant='purple',toastTimer,recording=false,searchTerm='',feedExpandedComment=null;
 if(!['student','central','org'].includes(role))role='student';
+const accessStore=STORE+'-organizer-accounts';
 const routeParams=new URLSearchParams(location.search);
 const requestedCampaign=routeParams.get('campaign');
+if(role==='org'&&requestedCampaign)state.selectedCampaign=requestedCampaign;
 const studentPreview=routeParams.get('preview')==='1';
 if((role==='student'||studentPreview)&&state.campaigns.some(c=>c.id===requestedCampaign&&studentCanOpen(c))){
  role='student';state.selectedCampaign=requestedCampaign;
@@ -707,7 +725,7 @@ function studentCanOpen(c){
  return c.enabled!==false&&(campaignStatus(c)==='active'||(studentPreview&&requestedCampaign===c.id));
 }
 function eligibleCampaigns(){
-  if(role==='org')return state.campaigns.filter(c=>studentCanOpen(c)&&rulesFor(c).organizer.enabled);
+  if(role==='org'){const grants=accountGrants();return state.campaigns.filter(c=>grants.some(a=>a.campaign===c.id))}
   return state.campaigns.filter(studentCanOpen);
 }
 function roleAllowedViews(){
@@ -1025,20 +1043,64 @@ function campaignCardCover(c){
  if(src)return '<img class="campaign-cover" src="'+esc(src)+'" alt="" loading="lazy">';
  return '<span class="campaign-cover empty-cover" aria-hidden="true">'+esc(c.emoji||'✦')+'</span>';
 }
+let managerSection='campaigns';
+const managerSections={overview:'نمای کلی',campaigns:'پویش‌ها',users:'مدیریت کاربران'};
 function campaignHome(){
  const panel=$('view-permissions'),list=state.campaigns;
- panel.innerHTML=`<div class="campaign-home"><header><h2>مدیریت پویش‌ها</h2><button class="btn btn-primary campaign-add" aria-label="ساخت و انتشار پویش" data-action="new-campaign">＋ <span>پویش جدید</span></button></header>
- <nav class="campaign-status-tabs" aria-label="وضعیت پویش">${Object.entries(campaignLabels).map(([status,label])=>`<button type="button" data-status-tab="${status}" aria-pressed="${campaignHomeTab===status}">${label} <small>${fmt(list.filter(c=>campaignStatus(c)===status).length)}</small></button>`).join('')}</nav>
+ panel.onclick=null;
+ panel.innerHTML=`<div class="campaign-home manager-layout"><nav class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="managerContent"></div></div>`;
+ const nav=panel.querySelector('.manager-sections'),content=$('managerContent');
+ nav.onclick=e=>{
+  const button=e.target.closest('[data-manager-section]');
+  if(!button)return;
+  managerSection=button.dataset.managerSection;campaignHome();
+  panel.querySelector('[aria-current="page"]').focus({preventScroll:true});
+ };
+ if(managerSection==='overview'){
+  content.innerHTML=`<header><h2>نمای کلی</h2></header><dl class="manager-summary">${[['کل پویش‌ها',list.length],['پوسترهای ثبت‌شده یا ساخته‌شده در این مرورگر',list.reduce((sum,c)=>sum+campaignPosterCount(c),0)]].map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>`;
+  return;
+ }
+ if(managerSection==='users'){
+  const assignments=readAssignments();
+  content.innerHTML=`<header><h2>مدیریت کاربران</h2></header><ul class="manager-users">${list.map(c=>{
+   const grant=assignments.find(a=>a.campaign===c.id);
+   return `<li><div><strong>${esc(c.title)}</strong><small>${grant?esc(grant.account)+' · '+[grant.participants&&'تعداد شرکت‌کنندگان',grant.outputs&&'خروجی‌های تأییدشده'].filter(Boolean).join('، '):'حسابی تعیین نشده است'}</small></div><button class="btn btn-soft" data-user-grant="${esc(c.id)}">${grant?'ویرایش دسترسی':'تعیین حساب'}</button></li>`;
+  }).join('')||'<li>هنوز پویشی ثبت نشده است.</li>'}</ul>`;
+  content.onclick=e=>{const b=e.target.closest('[data-user-grant]');if(b)openCampaignAccess(getCamp(b.dataset.userGrant))};
+  return;
+ }
+ content.innerHTML=`<header><h2>مدیریت پویش‌ها</h2><button type="button" class="btn btn-ghost" id="campaignSearchToggle" aria-label="جست‌وجوی پویش‌ها" title="جست‌وجوی پویش‌ها" aria-expanded="false" aria-controls="campaignSearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="btn btn-primary campaign-add" aria-label="ساخت و انتشار پویش" data-action="new-campaign">＋ <span>پویش جدید</span></button></header>
+ <input id="campaignSearch" type="search" dir="rtl" aria-label="جست‌وجو در نام پویش‌ها" placeholder="نام پویش را بنویسید…" hidden>
+ <div id="campaignMatches"></div>`;
+ const search=$('campaignSearch'),toggle=$('campaignSearchToggle');
+ const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u064b-\u065f]/g,'');
+ function refresh(autoSelect=false){
+  const term=normalize(search.value);
+  const list=state.campaigns.filter(c=>normalize(c.title).includes(term));
+  if(autoSelect&&term&&list.length&&!list.some(c=>campaignStatus(c)===campaignHomeTab))campaignHomeTab=campaignStatus(list[0]);
+  $('campaignMatches').innerHTML=` <nav class="campaign-status-tabs" aria-label="وضعیت پویش">${Object.entries(campaignLabels).map(([status,label])=>`<button type="button" data-status-tab="${status}" aria-pressed="${campaignHomeTab===status}">${label} <small>${fmt(list.filter(c=>campaignStatus(c)===status).length)}</small></button>`).join('')}</nav>
  ${[campaignHomeTab].map(status=>{
   const group=list.filter(c=>campaignStatus(c)===status);
   return `<section aria-label="${campaignLabels[status]}"><div class="campaign-tiles">${group.map(c=>`<article>
    <button class="tile-open" data-camp-open="${esc(c.id)}">${campaignCardCover(c)}<strong>${esc(c.title)}</strong><span>${fmt(campaignPosterCount(c))} مشارکت</span></button>
    <div>${status==='ended'?'':`<button class="btn btn-soft" data-camp-open="${esc(c.id)}">ویرایش</button>`}
-   ${status==='draft'?`<button class="btn btn-primary" data-transition="active" data-id="${esc(c.id)}">انتشار</button>`:status==='active'?`<button class="btn btn-ghost" data-transition="ended" data-id="${esc(c.id)}">پایان پویش</button>`:''}</div></article>`).join('')||'<p>پویشی در این بخش وجود ندارد.</p>'}</div></section>`;
+   ${status==='draft'?`<button class="btn btn-primary" data-transition="active" data-id="${esc(c.id)}">انتشار</button>`:status==='active'?`<button class="btn btn-ghost" data-transition="ended" data-id="${esc(c.id)}">پایان پویش</button>`:''}<button type="button" class="btn btn-soft campaign-manage" data-camp-access="${esc(c.id)}">مدیریت</button></div></article>`).join('')||(term?'<p role="status">پویشی با این نام پیدا نشد.</p>':'<p>پویشی در این بخش وجود ندارد.</p>')}</div></section>`;
  }).join('')}</div>`;
+ }
+ function toggleSearch(){
+  search.hidden=!search.hidden;
+  toggle.setAttribute('aria-expanded',String(!search.hidden));
+  if(search.hidden){search.value='';refresh();toggle.focus()}else search.focus();
+ }
+ toggle.onclick=toggleSearch;
+ search.oninput=()=>refresh(true);
+ search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();toggleSearch()}};
+ refresh();
  panel.onclick=e=>{
   const tab=e.target.closest('[data-status-tab]');
-  if(tab){campaignHomeTab=tab.dataset.statusTab;campaignHome();panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return}
+  if(tab){campaignHomeTab=tab.dataset.statusTab;refresh();panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return}
+  const access=e.target.closest('[data-camp-access]');
+  if(access){openCampaignAccess(getCamp(access.dataset.campAccess));return}
   const change=e.target.closest('[data-transition]'),open=e.target.closest('[data-camp-open]');
   if(change){
    const c=getCamp(change.dataset.id),next=change.dataset.transition;
@@ -1345,27 +1407,70 @@ function applyLeaderboardRules(){
   cols[0].querySelectorAll('th:nth-child(4),td:nth-child(4),.podium-member small').forEach(el=>el.classList.toggle('hidden',!r.showScore));
  }
 }
-function renderOrgResults(){
- const campaigns=eligibleCampaigns();
- const dest=$('view-org-results');
- if(!campaigns.length){dest.innerHTML=`<div class="card empty-role"><div class="big">🔒</div><h3>خروجی رویدادی برای نهاد فعال نیست</h3><p class="muted">مدیریت مرکزی هنوز مجوز مشاهده خروجی هیچ رویدادی را صادر نکرده است.</p></div>`;return}
- const c=campaigns.find(x=>x.id===state.selectedCampaign)||campaigns[0];
- const r=rulesFor(c).organizer;
- const campaignPosts=state.posts.filter(p=>p.campaignId===c.id);
- const posts=campaignPosts.filter(p=>p.status==='approved');
- const groups=(c.teams||[]).map(t=>({name:t,count:campaignPosts.filter(p=>p.team===t).length}));
- const blocks=[];
- if(r.summary)blocks.push(`<div class="card info-block"><h4 style="margin-top:0">درباره رویداد</h4><p>${esc(c.description)}</p><span class="pill">${esc(c.type)}</span> <span class="pill pill-grey">هدف: ${fmt(c.goal)} نفر</span></div>`);
- if(r.statistics){
-  const {total,authors}=posterStats(campaignPosts);
-  blocks.push(`<div class="stats-grid poster-stats">${statHTML('مشارکت نمایشی',fmt(campTotal(c)),'♙','bg-violet','بخشی از داده‌ها نمونه هستند')}${statHTML('محتوای تأییدشده',fmt(posts.length),'▧','bg-blue','تعداد پوسترهای قابل نمایش')}${statHTML('کل پوسترهای ثبت‌شده',fmt(total),'✦','bg-mint','برای این پویش')}${statHTML('سازندگان یکتا',fmt(authors.length),'♙','bg-violet','بر اساس ثبت‌های این مرورگر')}${statHTML('پیشرفت هدف',fmt(Math.min(100,Math.round(campTotal(c)/Math.max(1,c.goal)*100)))+'٪','↗','bg-orange','درصد تقریبی')}</div>`);
- }
- if(r.gallery)blocks.push(`<div class="card info-block"><h4 style="margin:0 0 16px">گالری خروجی‌های تأییدشده</h4>${posts.length?`<div class="poster-gallery">${posts.slice(0,12).map(p=>`<div class="preview-tile"><div class="art">${esc(p.emoji||'🖼️')}</div><div class="meta"><strong>${esc(p.text)}</strong><small>پوستر منتشرشده · ${esc(p.author)}</small></div></div>`).join('')}</div>`:'<p class="muted">هنوز خروجی تأییدشده‌ای ثبت نشده است.</p>'}</div>`);
- if(r.rankings)blocks.push(`<div class="card info-block"><h4 style="margin-top:0">خروجی رقابت</h4>${groups.length?groups.map(g=>`<div class="meter-line"><strong>${esc(g.name)}</strong><span>${fmt(g.count)} پوستر در نمونه</span></div>`).join(''):'<p class="muted">این رویداد گروه رقابتی ندارد.</p>'}<div class="role-note">هویت واقعی شرکت‌کنندگان نمایش داده نمی‌شود.</div></div>`);
- if(r.referrals)blocks.push(`<div class="card info-block"><h4 style="margin-top:0">گزارش کلی دعوت‌ها</h4><div class="meter-line"><span>دعوت‌های موفق ثبت‌شده در نمونه</span><strong>${fmt(Object.values(state.demoInvites||{}).reduce((s,n)=>s+n,0))}</strong></div><p class="muted">این آمار کلی شبیه‌سازی است و بدون اتصال به سرور یا API شاد قابل استناد نیست.</p></div>`);
- dest.innerHTML=`<div class="org-banner"><span class="hero-kicker">پنل نهاد برگزارکننده</span><h3>خروجی رویداد «${esc(c.title)}»</h3><p>نمای فقط خواندنی و قابل تنظیم توسط مدیریت مرکزی</p></div>${blocks.join('')||'<div class="card empty-role"><div class="big">▢</div><h3>بخش خروجی برای این رویداد انتخاب نشده است</h3><p>مدیریت مرکزی می‌تواند بخش‌های قابل مشاهده را فعال کند.</p></div>'}<div class="role-notice" style="margin-top:16px">🔒 این پنل فقط خروجی رویداد را نمایش می‌دهد و امکان مدیریت پویش، مشاهده هویت واقعی کاربران یا تأیید محتوا را ندارد.</div>`;
-}
 
+function readAssignments(){
+ return JSON.parse(localStorage.getItem(accessStore)||'[]');
+}
+function openCampaignAccess(c){
+ const assignments=readAssignments();
+ const current=assignments.find(a=>a.campaign===c.id);
+ showModal(`<h3>مدیریت دسترسی · ${esc(c.title)}</h3>
+ <form id="grantForm" class="campaign-access-form">
+ <label>حساب برگزارکننده<input name="account" list="knownOrganizers" maxlength="80" required value="${esc(current?.account||'')}" placeholder="نام کاربری"></label>
+ <datalist id="knownOrganizers">${[...new Set(assignments.map(a=>a.account))].map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist>
+ <fieldset><legend>این حساب چه ببیند؟</legend>
+ <label><input type="checkbox" name="participants" ${current?.participants?'checked':''}> تعداد شرکت‌کنندگان</label>
+ <label><input type="checkbox" name="outputs" ${current?.outputs?'checked':''}> خروجی‌های تأییدشده</label></fieldset>
+ <small>حساب و داده‌های این نسخه در همین مرورگر ذخیره می‌شوند.</small>
+ <div><button class="btn btn-primary">ذخیره دسترسی</button> ${current?'<button type="button" class="btn btn-ghost" id="revokeGrant">لغو دسترسی</button>':''}</div></form>`);
+ const form=$('grantForm');
+ const persist=rows=>{
+  try{localStorage.setItem(accessStore,JSON.stringify(rows));if(managerSection==='users'&&managerHome)campaignHome();return true}
+  catch{toast('ذخیره دسترسی انجام نشد.');return false}
+ };
+ if(current)$('revokeGrant').onclick=()=>{
+  if(persist(readAssignments().filter(a=>a.campaign!==c.id))){closeModal();toast('دسترسی لغو شد.')}
+ };
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const account=form.elements.account.value.trim();
+  const participants=form.elements.participants.checked,outputs=form.elements.outputs.checked;
+  if(!account||!(participants||outputs)){toast('نام حساب و دست‌کم یک دسترسی را انتخاب کنید.');return}
+  const rows=readAssignments();
+  const key=rows.find(a=>a.account===account)?.key||crypto.randomUUID();
+  if(!persist([...rows.filter(a=>a.campaign!==c.id),{campaign:c.id,account,key,participants,outputs}]))return;
+  const url=new URL(/\/admin\/(index\.html)?$/.test(location.pathname)?'../org/':'./index.html',location.href);
+  url.searchParams.set('role','org');
+  url.searchParams.set('campaign',c.id);
+  url.hash='account='+key;
+  showModal(`<h3>دسترسی «${esc(account)}» ذخیره شد</h3><div class="campaign-access-form"><label>لینک ورود حساب در همین مرورگر<input readonly dir="ltr" value="${esc(url.href)}" onclick="this.select()"></label><a class="btn btn-primary" href="${esc(url.href)}" target="_blank" rel="noopener">باز کردن نمای حساب</a></div>`);
+ };
+ form.elements.account.focus();
+}
+function renderOrgResults(){
+ const dest=$('view-org-results');
+ const campaigns=eligibleCampaigns();
+ const c=campaigns.find(x=>x.id===state.selectedCampaign)||campaigns[0];
+ const grant=c&&accountGrants().find(a=>a.campaign===c.id);
+ if(!grant){dest.innerHTML='<div class="card empty-role"><h3>دسترسی فعالی پیدا نشد</h3><p>لینک ورود حساب را از مدیر پویش دریافت کنید.</p></div>';return}
+ const posts=state.posts.filter(p=>p.campaignId===c.id&&!/^s\d+$/.test(p.id));
+ const blocks=[];
+ if(grant.participants){
+  const authors=posterStats(posts).authors;
+  const hasGenerated=Number(readCampaignAnalytics(c).generatedPosters)>0;
+  const count=authors.length+Number(hasGenerated&&!posts.some(p=>p.authorId===LOCAL_POST_AUTHOR||(!p.authorId&&/^p\d+$/.test(p.id))));
+  blocks.push(statHTML('تعداد شرکت‌کنندگان',fmt(count),'♙','bg-mint','سازندگان یکتای ثبت‌شده در این مرورگر'));
+ }
+ if(grant.outputs){
+  const approved=posts.filter(p=>p.status==='approved');
+  blocks.push(`<section class="card info-block"><h4>خروجی‌های تأییدشده</h4>${approved.map(p=>`<article><p>${esc(p.text)}</p></article>`).join('')||'<p>هنوز خروجی تأییدشده‌ای وجود ندارد.</p>'}</section>`);
+ }
+ dest.innerHTML=`<header class="org-banner"><h3>${esc(c.title)}</h3><p>حساب ${esc(grant.account)}</p></header>${blocks.join('')}`;
+}
+function accountGrants(){
+ const key=new URLSearchParams(location.hash.slice(1)).get('account');
+ return key?readAssignments().filter(a=>a.key===key):[];
+}
 const VIEWS={overview:['داشبورد پوسترساز',renderOverview],campaigns:['پویش‌ها',renderCampaigns],studio:['استودیوی پوسترساز',renderStudio],feed:['فید و تعاملات',renderFeed],leaderboard:['رقابت و لیدربرد',renderLeaderboard],invites:['دعوت دوستان',renderInvites],lottery:['قرعه‌کشی',renderLottery],admin:['بک‌آفیس',renderAdmin],billing:['قرارداد و مصرف',renderBilling],permissions:['تنظیمات پنل دانش‌آموز',renderPermissions],'org-results':['خروجی رویداد',renderOrgResults]};
 function navigate(v){prepareRole();const allowed=roleAllowedViews();if(!allowed.includes(v)){v=allowed[0]|| (role==='org'?'org-results':'student-empty')}if(v==='student-empty'){$('pageTitle').textContent='امکانات دانش‌آموز';document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('view-studio').classList.add('active');$('view-studio').innerHTML='<div class="card empty-role"><div class="big">🔒</div><h3>هیچ بخشی برای این رویداد فعال نیست</h3><p>مدیریت مرکزی امکانات قابل مشاهده دانش‌آموز را تنظیم می‌کند.</p></div>';view=v;return}view=v;document.body.classList.toggle('studio-paginated',role==='student'&&v==='studio');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav===v));$('pageTitle').textContent=VIEWS[v][0];$('sidebar').classList.remove('open');VIEWS[v][1]();window.scrollTo({top:0,behavior:'instant'})}
 function showModal(html){$('modalContent').innerHTML=html;$('modalOverlay').classList.add('open')}
