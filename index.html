@@ -401,25 +401,27 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 }
 #userSearch {width:100%;margin-block:12px}
 #userSearch[hidden] {display:none}
-.user-table-frame {margin-block:16px;max-width:100%;overflow-x:auto;background:white;border:1px solid var(--rule);border-radius:14px}
+.user-table-frame {margin-block:12px;max-width:100%;background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .user-table-frame:focus-visible {outline:2px solid #22725f;outline-offset:2px}
-.user-table {width:100%;min-width:650px;border-spacing:0;font-size:14px;text-align:start}
-.user-table th,.user-table td {padding:12px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--rule)}
-.user-table thead th {background:#e8f2ee;color:var(--forest);white-space:nowrap}
-.user-table tbody th {width:20%;max-inline-size:160px;overflow-wrap:anywhere;background:white}
-.user-table tbody td:nth-child(3) {width:26%}
+.user-table {width:100%;table-layout:fixed;border-spacing:0;font-size:12px;line-height:1.55;text-align:start}
+.user-table th,.user-table td {padding:8px 7px;text-align:start;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--rule)}
+.user-table thead th {background:#e8f2ee;color:var(--forest)}
+.user-table thead th:nth-child(1) {width:20%}
+.user-table thead th:nth-child(2) {width:15%}
+.user-table thead th:nth-child(3) {width:25%}
+.user-table thead th:nth-child(4),.user-table thead th:nth-child(5) {width:20%}
 .user-table tbody tr:last-child>* {border-bottom:0}
 .user-table tbody tr:hover>*,.user-table tbody tr:focus-within>* {background:#f4f9f7}
-.user-table time {display:inline-block;min-inline-size:105px;color:var(--muted)}
-.user-role {display:inline-block;margin:0 0 4px 4px;padding:2px 8px;border-radius:6px;background:#e8f2ee;color:var(--forest);white-space:nowrap}
+.user-table time {color:var(--muted)}
+.user-role {display:inline-block;max-inline-size:100%;margin-block-end:3px;padding:1px 5px;border-radius:5px;background:#e8f2ee;color:var(--forest)}
 .user-access summary {cursor:pointer;color:var(--forest);font-weight:700}
-.user-grant {margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);overflow-wrap:anywhere}
-.user-grant ul {padding-inline-start:18px;margin-block:4px}
-.user-table .btn {min-height:44px}
-.user-assign {white-space:nowrap}
+.user-grant {margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
+.user-grant ul {padding-inline-start:13px;margin-block:4px}
+.user-table .btn {min-height:44px;min-width:0;max-inline-size:100%;padding:4px 5px;font-size:inherit;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:720px){
- .user-table tr>:first-child {position:sticky;inset-inline-start:0;min-inline-size:100px;border-inline-end:1px solid var(--rule)}
- .user-table th,.user-table td {padding:10px 12px}
+ .user-table {font-size:11px}
+ .user-table th,.user-table td {padding:6px 3px}
+ .user-role,.user-table .btn {padding-inline:3px}
 }
 @media(max-width:720px){.manager-layout{grid-template-columns:minmax(0,1fr)}.manager-sections{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.manager-sections button{text-align:center;padding:6px 2px;font-size:13px}}
 .campaign-home header {display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:16px}
