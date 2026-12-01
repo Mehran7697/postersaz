@@ -371,7 +371,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  body[data-role="student"].studio-paginated .ss-design-fields textarea.ss-input{height:clamp(82px,14dvh,122px)}
 }
 .config-thumb{display:block;width:72px;height:96px;object-fit:cover;border-radius:8px;margin:8px 0}.config-fields{display:grid;gap:12px;margin-block-start:16px}.config-fields fieldset{min-width:0;border:1px solid #ccd2ce;border-radius:12px;padding:12px}.config-fields .field{display:grid;gap:5px}.config-fields input[type=color]{width:100%;min-height:40px}.setting-panel summary{cursor:pointer;font-weight:800}.setting-grid{align-items:start}.config-actions{flex-wrap:wrap}
-.config-top{max-width:440px;margin-block:16px}.config-top label{display:grid;gap:6px;font-weight:700}.config-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.config-nav button[aria-current=true]{background:#ddd5ff;color:#35237d}.config-page{margin-bottom:12px}.config-page[hidden],.config-preview [hidden]{display:none!important}.config-page h3{margin:0 0 12px}.config-page h4{margin-top:12px}.config-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}.config-preview{background:#122119;color:#edf6ec;border-radius:16px;padding:22px;text-align:center;margin-top:16px;overflow-wrap:anywhere}.config-preview small{color:#afc3b3}.config-preview p,.config-preview h3{color:inherit;margin:10px 0}.config-preview-start{display:inline-block;background:#dfff69;color:#152213;border-radius:8px;padding:7px 12px}.config-preview strong,.config-preview #cfg-preview-label{display:block;color:#dfff69}.config-preview strong{font-size:32px;margin-top:12px}.config-palette,.config-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}.config-save{position:sticky;bottom:0;z-index:4;background:#fff;border:1px solid #d9d5e4;border-radius:12px;padding:10px 14px;box-shadow:0 -4px 18px #30235812}.config-save>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.config-export{position:relative}.config-export summary{cursor:pointer}.config-export .card{position:absolute;bottom:calc(100% + 12px);inset-inline-end:0;width:220px;padding:12px}.config-page .config-fields{min-width:0}@media(max-width:680px){.config-intro{grid-template-columns:1fr}.config-nav button{flex:1 1 auto}.config-save>div{width:100%;justify-content:space-between}}
+.config-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.config-nav button[aria-current=true]{background:#ddd5ff;color:#35237d}.config-page{margin-bottom:12px}.config-page[hidden],.config-preview [hidden]{display:none!important}.config-page h3{margin:0 0 12px}.config-page h4{margin-top:12px}.config-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}.config-preview{background:#122119;color:#edf6ec;border-radius:16px;padding:22px;text-align:center;margin-top:16px;overflow-wrap:anywhere}.config-preview small{color:#afc3b3}.config-preview p,.config-preview h3{color:inherit;margin:10px 0}.config-preview-start{display:inline-block;background:#dfff69;color:#152213;border-radius:8px;padding:7px 12px}.config-preview strong,.config-preview #cfg-preview-label{display:block;color:#dfff69}.config-preview strong{font-size:32px;margin-top:12px}.config-palette,.config-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}.config-save{position:sticky;bottom:0;z-index:4;background:#fff;border:1px solid #d9d5e4;border-radius:12px;padding:10px 14px;box-shadow:0 -4px 18px #30235812}.config-save>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.config-export{position:relative}.config-export summary{cursor:pointer}.config-export .card{position:absolute;bottom:calc(100% + 12px);inset-inline-end:0;width:220px;padding:12px}.config-page .config-fields{min-width:0}@media(max-width:680px){.config-intro{grid-template-columns:1fr}.config-nav button{flex:1 1 auto}.config-save>div{width:100%;justify-content:space-between}}
 /* Keep unfinished navigation and footer out of the first paint. */
 .app-booting{background:#0c1611}
 .app-booting .app{display:none}
@@ -452,7 +452,17 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 /* The central manager uses the full page while sharing the app shell. */
 body[data-role="central"] :is(#sidebar,.topbar,#studentBottomNav){display:none}
 body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
-#managerContent>.config-top{padding-inline:clamp(12px,3vw,36px);margin-block:12px}
+#managerContent>.config-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--rule);border-radius:14px}
+.config-campaign-picker{display:grid;gap:5px;max-width:440px;min-width:0}
+.config-campaign-picker label{font-size:13px;font-weight:700;color:var(--forest)}
+.config-campaign-picker select{min-width:0;min-height:44px;text-overflow:ellipsis}
+.config-top #toggleCampaign{min-height:44px}
+.config-top #toggleCampaign[hidden]{display:none}
+.config-top #toggleCampaign:not([hidden]){border-color:var(--rule)}
+@media(max-width:540px){
+ #managerContent>.config-top{gap:8px;padding:10px}
+ .config-top #toggleCampaign{padding-inline:8px;font-size:11px}
+}
 #managerContent>.split-manager{border:0;border-top:1px solid #d8e3df;border-radius:0;min-height:calc(100vh - 150px)}
 #view-permissions .manager-controls{align-self:stretch}
 
@@ -1160,7 +1170,15 @@ function renderCampaignEditor(container,c){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  container.innerHTML=`
- <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign" ${creating?'disabled':''}>${(creating?[c]:state.campaigns).map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign" ${creating?'hidden':''}>${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
+ <header class="config-top" aria-labelledby="configCampaignLabel">
+  <div class="config-campaign-picker">
+   <label id="configCampaignLabel" for="configCampaign">${creating?'پویش جدید':'پویش در حال ویرایش'}</label>
+   <select class="form-control" id="configCampaign" ${creating?'disabled':''}>
+    ${(creating?[c]:state.campaigns).map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title||'بدون نام')}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}
+   </select>
+  </div>
+  <button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign" ${creating?'hidden':''}>${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button>
+ </header>
  <div class="split-manager">
  <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
  ${c.enabled===false||!stages.length?'<p>پیش‌نمایش دانش‌آموز برای این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</aside>
