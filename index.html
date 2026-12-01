@@ -384,6 +384,15 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 @media(max-width:820px){
  body[data-role="student"].studio-paginated .ss-design-fields textarea.ss-input{height:clamp(82px,14dvh,122px)}
 }
+.manager-template-grid{display:flex;flex-wrap:wrap;gap:12px;padding-block:12px}
+.manager-template-grid>button{display:grid;justify-items:center;align-content:start;gap:4px;width:86px;padding:5px;border:1px solid var(--rule);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.manager-template-grid>button[aria-pressed=true]{border-color:#148779;background:#e8f2ee}
+.manager-template-grid img,.config-page[data-config-page="art"] .config-thumb{display:block;width:64px;height:80px;object-fit:cover;border-radius:6px}
+.config-page[data-config-page="art"] .config-thumb[hidden]{display:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .manager-template-grid img,.config-page[data-config-page="art"] .config-thumb{position:relative;transition:transform .16s ease}
+ .manager-template-grid>button:hover img,.config-page[data-config-page="art"] .config-thumb:hover{transform:scale(1.12);z-index:1}
+}
 .config-thumb{display:block;width:72px;height:96px;object-fit:cover;border-radius:8px;margin:8px 0}.config-fields{display:grid;gap:12px;margin-block-start:16px}.config-fields fieldset{min-width:0;border:1px solid #ccd2ce;border-radius:12px;padding:12px}.config-fields .field{display:grid;gap:5px}.config-fields input[type=color]{width:100%;min-height:40px}.setting-panel summary{cursor:pointer;font-weight:800}.setting-grid{align-items:start}.config-actions{flex-wrap:wrap}
 .config-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.config-nav button[aria-current=true]{background:#ddd5ff;color:#35237d}.config-page{margin-bottom:12px}.config-page[hidden],.config-preview [hidden]{display:none!important}.config-page h3{margin:0 0 12px}.config-page h4{margin-top:12px}.config-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}.config-preview{background:#122119;color:#edf6ec;border-radius:16px;padding:22px;text-align:center;margin-top:16px;overflow-wrap:anywhere}.config-preview small{color:#afc3b3}.config-preview p,.config-preview h3{color:inherit;margin:10px 0}.config-preview-start{display:inline-block;background:#dfff69;color:#152213;border-radius:8px;padding:7px 12px}.config-preview strong,.config-preview #cfg-preview-label{display:block;color:#dfff69}.config-preview strong{font-size:32px;margin-top:12px}.config-palette,.config-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}#managerContent>.config-save{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;margin:0 0 16px;padding:10px clamp(10px,2vw,24px);background:#fff;border-block:1px solid var(--rule);box-shadow:0 4px 14px #30235812}.config-save>div{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.config-export{position:relative}.config-export summary{cursor:pointer}.config-export .card{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:min(220px,85vw);padding:12px}.config-page .config-fields{min-width:0}@media(max-width:680px){.config-intro{grid-template-columns:1fr}.config-nav button{flex:1 1 auto}.config-save>div{gap:6px}.config-save .btn{min-height:44px;padding-inline:8px}.config-save .config-export{font-size:12px}}
 /* Keep unfinished navigation and footer out of the first paint. */
@@ -483,8 +492,7 @@ body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padd
 .config-stats-filters select{margin-top:4px}
 #configClickStats [hidden]{display:none!important}
 .config-more{margin-block:10px}.config-more summary,.manager-workspace summary{cursor:pointer}.manager-modes{display:flex;gap:4px}.manager-modes [aria-pressed=true]{background:#44367c;color:white}#stageDialog{width:min(620px,94vw);max-height:84vh;border:0;border-radius:16px;padding:18px;color:inherit}#stageDialog::backdrop{background:#10151b99}#stageFields{display:grid;gap:10px;margin:14px 0}.manager-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.manager-primary{margin-block:14px}.manager-upload-card{display:grid;gap:10px;background:#fff}.manager-dropzone{display:grid;place-content:center;gap:5px;min-height:110px;text-align:center;border:2px dashed #a9c9c1;border-radius:12px;padding:16px;background:#f7fbfa}.manager-dropzone small{color:#61736f}.manager-dropzone.is-dragging{background:#e2f5f0;border-color:#0bbda6}.manager-file-label{margin:0!important}.manager-file-label input[type=file]{width:100%}.manager-index{padding:18px;min-width:0}.manager-index nav{display:grid;gap:4px}.manager-index button{text-align:start;line-height:1.5;font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-inline-start:3px solid transparent;border-radius:5px;padding:8px}.manager-index button[aria-current=true]{background:#eeeafb;color:#392978;border-color:#7561b6;font-weight:700}.manager-canvas{min-width:0}@media(min-width:800px){.config-page.manager-workspace{grid-template-columns:minmax(190px,25%) minmax(0,1fr)}}@media(max-width:799px){.manager-index nav{display:flex;overflow-x:auto}.manager-index button{flex:none;max-width:15rem}}#galleryFilters{display:flex;flex-wrap:wrap;gap:5px;margin-block:10px}#galleryFilters button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:5px 10px;background:#eef3f2}#galleryFilters button[aria-pressed=true]{color:#fff;background:#126d60}.split-manager{display:grid;direction:ltr;grid-template-columns:minmax(290px,.9fr) minmax(0,1.1fr);background:white;border:1px solid #d8e3df;border-radius:16px;align-items:start}.split-manager>*{direction:rtl;min-width:0}.device-pane{position:sticky;top:8px;display:grid;justify-items:center;gap:10px;padding:20px}.device-pane label{font-weight:800}.device-pane select,.device-pane iframe{width:min(100%,398px)}.device-pane iframe{height:min(74vh,780px);border:6px solid white;box-shadow:0 2px 12px #172c2838;border-radius:22px;background:#102018}.manager-controls{background:#eef7f5;border-inline-end:1px solid #d8e3df}.manager-tabs{display:flex;background:white;border-bottom:1px solid #d7e5e0}.manager-tabs button{flex:1;cursor:pointer;color:#546562;background:white;border:0;border-bottom:3px solid transparent;font:inherit;padding:16px 3px}.manager-tabs button[aria-current=true]{color:#125b50;border-color:#148779;font-weight:800}.manager-content{padding:14px}.manager-content .config-preview{display:none}.manager-content .config-intro{display:block}.manager-content [hidden]{display:none!important}#artFields{display:grid;gap:12px}#artFields fieldset{min-width:0;border:1px solid #d8e3df;border-radius:12px;padding:12px}#managedPosters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}#managedPosters article{padding:12px;background:white;border-radius:10px}.stage-links{display:grid;gap:4px}@media(max-width:760px){.split-manager{grid-template-columns:minmax(0,1fr)}.device-pane{position:static;padding:10px}.device-pane iframe{height:45vh}.manager-content{padding:8px}}.manager-workspace iframe{width:100%;height:min(72vh,760px);min-height:360px;border:0;border-radius:14px;background:#101b14;margin-top:12px}
-.manager-list-title{margin-top:24px!important}#managedPosters{max-height:55vh;overflow:auto}#managedPosters article{border-top:1px solid #ddd;padding:12px 0;overflow-wrap:anywhere}
+.manager-primary{margin-block:14px}.manager-upload-card{display:grid;gap:10px;background:#fff}.manager-dropzone{display:grid;place-content:center;gap:5px;min-height:110px;text-align:center;border:2px dashed #a9c9c1;border-radius:12px;padding:16px;background:#f7fbfa}.manager-dropzone small{color:#61736f}.manager-dropzone.is-dragging{background:#e2f5f0;border-color:#0bbda6}.manager-file-label{margin:0!important}.manager-file-label input[type=file]{width:100%}.manager-index{padding:18px;min-width:0}.manager-index nav{display:grid;gap:4px}.manager-index button{text-align:start;line-height:1.5;font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-inline-start:3px solid transparent;border-radius:5px;padding:8px}.manager-index button[aria-current=true]{background:#eeeafb;color:#392978;border-color:#7561b6;font-weight:700}.manager-canvas{min-width:0}@media(min-width:800px){.config-page.manager-workspace{grid-template-columns:minmax(190px,25%) minmax(0,1fr)}}@media(max-width:799px){.manager-index nav{display:flex;overflow-x:auto}.manager-index button{flex:none;max-width:15rem}}#galleryFilters{display:flex;flex-wrap:wrap;gap:5px;margin-block:10px}#galleryFilters button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:5px 10px;background:#eef3f2}#galleryFilters button[aria-pressed=true]{color:#fff;background:#126d60}.split-manager{display:grid;direction:ltr;grid-template-columns:minmax(290px,.9fr) minmax(0,1.1fr);background:white;border:1px solid #d8e3df;border-radius:16px;align-items:start}.split-manager>*{direction:rtl;min-width:0}.device-pane{position:sticky;top:8px;display:grid;justify-items:center;gap:10px;padding:20px}.device-pane label{font-weight:800}.device-pane select,.device-pane iframe{width:min(100%,398px)}.device-pane iframe{height:min(74vh,780px);border:6px solid white;box-shadow:0 2px 12px #172c2838;border-radius:22px;background:#102018}.manager-controls{background:#eef7f5;border-inline-end:1px solid #d8e3df}.config-save>.manager-tabs{display:flex;flex:0 0 100%;background:white;border-top:1px solid var(--rule)}.manager-tabs button{flex:1;cursor:pointer;color:#546562;background:white;border:0;border-bottom:3px solid transparent;font:inherit;min-height:44px;padding:8px 3px}.manager-tabs button[aria-current=true]{color:#125b50;border-color:#148779;font-weight:800}.manager-content{padding:14px}.manager-content .config-preview{display:none}.manager-content .config-intro{display:block}.manager-content [hidden]{display:none!important}#artFields{display:grid;gap:12px}#artFields fieldset{min-width:0;border:1px solid #d8e3df;border-radius:12px;padding:12px}#managedPosters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px}#managedPosters article{padding:12px;background:white;border-radius:10px}.stage-links{display:grid;gap:4px}@media(max-width:760px){.split-manager{grid-template-columns:minmax(0,1fr)}.device-pane{position:static;padding:10px}.device-pane iframe{height:45vh}.manager-content{padding:8px}}.manager-workspace iframe{width:100%;height:min(72vh,760px);min-height:360px;border:0;border-radius:14px;background:#101b14;margin-top:12px}
 #managePosterForm label{display:grid;gap:5px;margin-bottom:14px}#managePosterForm textarea{min-height:100px}
 @media(max-width:800px){.manager-workspace{grid-template-columns:minmax(0,1fr)}}
 .managed-choice{display:flex;align-items:stretch;gap:6px;min-width:0}.managed-choice>.gq-choice{flex:1;min-width:0}.managed-pencil{border:1px solid #718171;border-radius:8px;background:#16261d;color:#fff;padding:4px 8px;cursor:pointer}body[data-manager-mode="stats"] .managed-pencil{display:none}body [data-preview-stat]::after{content:attr(data-preview-stat);display:block;flex:0 0 auto;border-radius:6px;padding:3px 7px;background:#18261d;color:white;font-weight:700;line-height:1.6;font-size:12px;margin-inline-start:auto}.gq-choice[data-preview-stat]{flex-wrap:wrap}.gq-overline[data-preview-total]::after{content:attr(data-preview-total);margin-inline-start:10px}body [data-preview-stat]:is(.ss-color){width:auto;min-width:45px;height:auto}
@@ -1007,75 +1015,6 @@ function exportStudentSettings(){
  const url=URL.createObjectURL(new Blob(['window.posterSettings = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='student-settings.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function renderManagedPosters(c){
- const list=$('managedPosters');
- const generated=readCampaignAnalytics(c).generatedItems||[];
- const records=[
-  ...generated.map(post=>({post,generated:true})),
-  ...state.posts.filter(post=>post.campaignId===c.id).map(post=>({post,generated:false}))
- ].sort((a,b)=>b.post.date-a.post.date);
- const filters=$('galleryFilters');
- const status=record=>record.generated?'generated':record.post.status||'pending';
- const options=[['all','همه'],['pending','در انتظار بررسی'],['approved','تأییدشده'],['rejected','ردشده'],['generated','ساخته‌شده']];
- const active=filters.dataset.active||'all';
- filters.innerHTML=options.map(([value,label])=>`<button type="button" data-filter="${value}" aria-pressed="${value===active}">${label} · ${fmt(value==='all'?records.length:records.filter(record=>status(record)===value).length)}</button>`).join('');
- filters.onclick=event=>{
-  const button=event.target.closest('[data-filter]');if(!button)return;
-  filters.dataset.active=button.dataset.filter;renderManagedPosters(c);
- };
- list.innerHTML=records.map((record,i)=>{
-  if(active!=='all'&&status(record)!==active)return '';
-  const {post}=record;
-  return `<article><strong>${esc(post.author)}</strong><p>${esc(post.text)}</p>
-  <button type="button" class="btn btn-soft btn-sm" data-edit="${i}">ویرایش</button>
-  <button type="button" class="btn btn-ghost btn-sm" data-remove="${i}">حذف</button></article>`}).join('')||'<p>پوستری در این بخش ثبت نشده است.</p>';
- list.onclick=event=>{
-  const button=event.target.closest('[data-edit],[data-remove]');
-  if(!button||role!=='central')return;
-  const removing=button.hasAttribute('data-remove');
-  const record=records[removing?button.dataset.remove:button.dataset.edit];
-  const {post}=record;
-  showModal(`<form id="managePosterForm"><h3>${removing?'حذف پوستر':'ویرایش پوستر'}</h3>
-   ${removing?`<p>پوستر «${esc(post.author)}» حذف شود؟</p><blockquote>${esc(post.text)}</blockquote>`:
-   `<label>نام نمایشی<input class="form-control" name="author" required maxlength="30" value="${esc(post.author)}"></label>
-    <label>متن پوستر<textarea class="form-control" name="text" required maxlength="140">${esc(post.text)}</textarea></label>`}
-   <div class="row-flex"><button class="btn ${removing?'btn-red':'btn-primary'}" type="submit">${removing?'حذف پوستر':'ذخیره'}</button>
-   <button type="button" class="btn btn-ghost" data-action="close-modal">انصراف</button></div></form>`);
-  const form=$('managePosterForm');
-  form.querySelector(removing?'[data-action="close-modal"]':'input').focus();
-  form.onsubmit=e=>{
-   e.preventDefault();
-   if(role!=='central')return;
-   const data=record.generated?readCampaignAnalytics(c):null;
-   const posts=record.generated?(data.generatedItems||[]):state.posts;
-   const index=posts.findIndex(item=>item.id===post.id&&(record.generated||item.campaignId===c.id));
-   if(index>=0){
-    const updated=posts.slice();
-    if(removing)updated.splice(index,1);
-    else{
-     const author=form.elements.author.value.trim(),text=form.elements.text.value.trim();
-     if(!author||!text){toast('نام و متن پوستر را وارد کنید.');return}
-     updated[index]={...posts[index],author,text};
-    }
-    if(record.generated){
-     data.generatedItems=updated;
-     try{localStorage.setItem(STORE+'-analytics-'+c.id,JSON.stringify(data))}catch{toast('ذخیره انجام نشد.');return}
-    }else{
-     state.posts=updated;
-     if(!save()){state.posts=posts;return}
-    }
-   }
-   closeModal();
-   renderManagedPosters(c);
-   const counts=document.querySelectorAll('[data-config-page="posters"] dd');
-   counts[0].textContent=fmt(campaignPosterCount(c));
-   counts[1].textContent=fmt(state.posts.filter(item=>item.campaignId===c.id).length);
-   document.querySelector('[data-config-page="stats"]').innerHTML=campaignAnalyticsHTML(c);
-   bindClickStats();
-   toast(removing?'پوستر حذف شد.':'تغییرات پوستر ذخیره شد.');
-  };
- };
-}
 function managerStages(c){
  const rules=rulesFor(c);
  if(!rules.student.studio)return [];
@@ -1174,18 +1113,17 @@ function renderCampaignEditor(container,c){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  container.innerHTML=`
- <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div></header>
+ <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div>
+  <nav class="manager-tabs" aria-label="بخش‌های مدیریت">${[['workspace','پویش'],['art','پس‌زمینه‌ها'],['stats','آمار']].map(([key,label])=>`<button type="button" data-area="${key}">${label}</button>`).join('')}</nav>
+ </header>
  <div class="split-manager">
  <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
  ${c.enabled===false||!stages.length?'<p>پیش‌نمایش دانش‌آموز برای این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</aside>
- <div class="manager-controls"><nav class="manager-tabs" aria-label="بخش‌های مدیریت">${[['workspace','پویش'],['art','پس‌زمینه‌ها'],['stats','آمار'],['posters','گالری']].map(([key,label])=>`<button type="button" data-area="${key}">${label}</button>`).join('')}</nav>
+ <div class="manager-controls">
  <div class="manager-content"> <details class="config-more"><summary>همهٔ تنظیمات پویش</summary><nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign" ${creating?'hidden':''}>${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></details>
  <section class="card config-page" data-config-page="workspace"><h3>مراحل پویش</h3><nav class="stage-links">${stages.map(([key,label])=>`<button class="btn btn-ghost" type="button" data-jump="${key}">${esc(label)}</button>`).join('')}</nav></section>
   <section class="card setting-panel config-page" data-config-page="art"><h3>پس‌زمینه‌ها و کارت‌ها</h3><div class="manager-template-tools"><label>کارت مقصد<select class="form-control" id="templateTarget"></select></label><button type="button" class="btn btn-ghost" id="blankPoster">شروع از طرح خالی</button></div><div class="manager-template-grid" id="templateGrid" aria-label="قالب‌های آماده"></div><div id="artFields"></div></section>
   <dialog id="transparencyDialog"><div class="transparency-copy"><strong>ناحیهٔ شفاف پیدا نشد</strong><p>اگر تصویرت قاب دارد، مرحلهٔ بعد را بزن و بخش وسط آن را با قلم پاک‌کن شفاف کن.</p></div><div class="transparency-editor" hidden><label>اندازهٔ قلم <input type="range" id="eraseBrush" min="8" max="120" value="38"></label><canvas id="eraseCanvas"></canvas><div><button type="button" class="btn btn-ghost" id="eraseCancel">بازگشت</button><button type="button" class="btn btn-primary" id="eraseSave">ذخیرهٔ قاب</button></div></div><div class="row-flex"><button type="button" class="btn btn-ghost" id="transparencyClose">بستن</button><button type="button" class="btn btn-primary" id="transparencyNext">بعدی</button></div></dialog>
- <section class="card setting-panel config-page" data-config-page="posters"><h3>آمار همین مرورگر</h3><dl class="config-stats-cards"><div><dt>پوستر ساخته‌شده</dt><dd>${fmt(campaignPosterCount(c))}</dd></div><div><dt>پوستر ثبت‌شده</dt><dd>${fmt(state.posts.filter(post=>post.campaignId===c.id).length)}</dd></div></dl>
-   <button type="button" class="btn btn-ghost" data-config-step="stats">جزئیات آمار</button><h3 class="manager-list-title">گالری پوسترهای پویش</h3><nav id="galleryFilters" aria-label="فیلتر گالری"></nav><div id="managedPosters"></div>
- </section>
  <section class="card setting-panel config-page" data-config-page="intro"><div class="row-flex"><h3>صفحهٔ شروع</h3><a class="btn btn-ghost" id="configPublicLink" target="_blank" rel="noopener">لینک عمومی پویش</a></div><div class="config-intro"><div class="config-fields">${fields.intro}</div><aside class="config-preview"><small>پیش‌نمایش صفحهٔ شروع</small><p id="cfg-preview-campaign"></p><h3 id="cfg-preview-title"></h3><p id="cfg-preview-intro"></p><span class="config-preview-start" id="cfg-preview-start"></span><div id="cfg-preview-counter"><strong id="cfg-preview-count"></strong><span id="cfg-preview-label"></span></div></aside></div></section>
  <section class="card setting-panel config-page" data-config-page="design"><h3>طراحی پوستر</h3><div class="config-fields">${fields.design}</div></section>
  <section class="card setting-panel config-page" data-config-page="questions"><h3>سؤال‌ها و جمله‌های پیشنهادی</h3><div class="config-fields">${fields.questions}</div></section>
@@ -1327,7 +1265,6 @@ function renderCampaignEditor(container,c){
   const draft=campaignDraft(c,panel);
   send({type:'manager-refresh',campaign:draft});
  }
- renderManagedPosters(c);
  $('toggleCampaign').onclick=()=>{
   const removing=c.enabled!==false;
   if((removing||dirty)&&!window.confirm((dirty?'تغییرات ذخیره‌نشده کنار گذاشته می‌شوند. ':'')+(removing?'پویش «'+c.title+'» از نمای دانش‌آموز حذف شود؟ آمار آن حفظ می‌شود.':'پویش بازیابی شود؟')))return;
@@ -1999,7 +1936,7 @@ if(studentPreview&&routeParams.get('managed')==='1'&&window.parent!==window){
    if(!key&&d.ssCard)key='card:'+d.ssCard;
    if(!key&&d.ssColor)key='color:'+paletteFor(campaign).findIndex(([color])=>color===d.ssColor);
    if(!key&&d.action)key='action:'+d.action+':'+(d.id||'');
-   if(key)b.dataset.previewStat=fmt(count(key))+' کلیک';
+   if(key)b.dataset.previewStat=fmt(count(key));
   });
  }
  function reportPosition(){
