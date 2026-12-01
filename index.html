@@ -379,7 +379,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  --forest:#143f38; --rule:#d7e3df; --muted:#526963;
  max-width:1200px; margin:auto; padding:clamp(16px,4vw,48px); color:#16342f;
 }
-.manager-layout:has(.split-manager) {max-width:1600px;padding-inline:clamp(12px,2vw,32px)}
+.manager-workspace {max-width:1600px;padding-inline:clamp(12px,2vw,32px)}
 .manager-layout {display:grid;grid-template-columns:180px minmax(0,1fr);align-items:start;gap:clamp(16px,3vw,36px)}
 .manager-sections {position:sticky;top:16px;display:grid;gap:4px;padding:8px;background:white;border:1px solid var(--rule);border-radius:16px}
 .manager-sections button {border:0;background:transparent;color:var(--forest);text-align:start;font:inherit;min-height:44px;padding:8px 12px;border-radius:10px}
@@ -388,12 +388,9 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 .manager-summary>div,.manager-users {background:white;border:1px solid var(--rule);border-radius:14px;padding:16px}
 .manager-summary dd {font-size:32px;font-weight:bold;margin:8px 0 0}
 .campaign-home .users-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.campaign-editor-heading {justify-content:space-between;gap:8px}
-.campaign-editor-heading h3 {margin:0}
-.campaign-editor-actions {display:flex;align-items:center;gap:6px;flex-shrink:0}
 .admin-action-icon {display:none}
 @media(max-width:720px){
- .users-heading #userSearchToggle,.users-heading #userAdd,.campaign-editor-actions .btn {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;position:relative}
+ .users-heading #userSearchToggle,.users-heading #userAdd {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0;position:relative}
  .admin-action-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  .admin-action-icon {display:block;font-size:26px;line-height:1}
  .users-search-icon {position:relative;width:14px;height:14px;border:2px solid currentColor;border-radius:50%;margin:0 3px 3px 0}
@@ -455,7 +452,6 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 /* The central manager uses the full page while sharing the app shell. */
 body[data-role="central"] :is(#sidebar,.topbar,.copyright,#studentBottomNav){display:none}
 body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
-#managerContent>.section-head{margin:0;padding:14px clamp(12px,3vw,36px);background:#fff;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
 #managerContent>.config-top{padding-inline:clamp(12px,3vw,36px);margin-block:12px}
 #managerContent>.split-manager{border:0;border-top:1px solid #d8e3df;border-radius:0;min-height:calc(100vh - 150px)}
 #view-permissions .manager-controls{align-self:stretch}
@@ -1090,11 +1086,17 @@ const managerSections={overview:'نمای کلی',campaigns:'پویش‌ها',us
 function campaignHome(){
  const panel=$('view-permissions'),list=state.campaigns;
  panel.onclick=null;
+ const selected=managerSection==='campaigns'&&(newCampaign||list.find(c=>c.id===configCampaignId));
+ if(selected){
+  panel.innerHTML='<div class="campaign-home manager-workspace"><div id="managerContent"></div></div>';
+  renderCampaignEditor($('managerContent'),selected);
+  return;
+ }
  panel.innerHTML=`<div class="campaign-home manager-layout"><nav class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="managerContent"></div></div>`;
  const nav=panel.querySelector('.manager-sections'),content=$('managerContent');
  nav.onclick=e=>{
   const button=e.target.closest('[data-manager-section]');
-  if(!button||content.confirmLeave?.()===false)return;
+  if(!button)return;
   closeCampaignEditor();managerSection=button.dataset.managerSection;campaignHome();
   panel.querySelector('[aria-current="page"]').focus({preventScroll:true});
  };
@@ -1103,8 +1105,6 @@ function campaignHome(){
   return;
  }
  if(managerSection==='users'){renderManagerUsers(content,list);return}
- const selected=newCampaign||list.find(c=>c.id===configCampaignId);
- if(selected){renderCampaignEditor(content,selected);return}
  content.innerHTML=`<header><h2>مدیریت پویش‌ها</h2><button type="button" class="btn btn-ghost" id="campaignSearchToggle" aria-label="جست‌وجوی پویش‌ها" title="جست‌وجوی پویش‌ها" aria-expanded="false" aria-controls="campaignSearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button class="btn btn-primary campaign-add" aria-label="ساخت و انتشار پویش" data-action="new-campaign">＋ <span>پویش جدید</span></button></header>
  <input id="campaignSearch" type="search" dir="rtl" aria-label="جست‌وجو در نام پویش‌ها" placeholder="نام پویش را بنویسید…" hidden>
  <div id="campaignMatches"></div>`;
@@ -1153,7 +1153,7 @@ function campaignHome(){
 
 function renderCampaignEditor(container,c){
  if(campaignStatus(c)==='ended'){
-  container.innerHTML='<section class="card setting-panel"><button id="returnHome" class="btn btn-ghost">بازگشت به پویش‌ها</button>'+campaignAnalyticsHTML(c)+'</section>';
+  container.innerHTML='<section class="card setting-panel">'+campaignAnalyticsHTML(c)+'<button type="button" id="returnHome" class="btn btn-ghost">بازگشت به پویش‌ها</button></section>';
   $('returnHome').onclick=()=>{configCampaignId=null;campaignHome()};bindClickStats();return;
  }
  configCampaignId=c.id;
@@ -1162,12 +1162,6 @@ function renderCampaignEditor(container,c){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  container.innerHTML=`
- <header class="section-head campaign-editor-heading">
-  <h3>${creating?'پویش جدید':'مدیریت پویش'}</h3>
-  <div class="campaign-editor-actions">
-   <button type="button" id="returnHome" class="btn btn-ghost"><span class="admin-action-icon" aria-hidden="true">→</span><span class="admin-action-label">بازگشت به پویش‌ها</span></button>
-  </div>
- </header>
  <div class="config-top"><label>پویش در حال ویرایش<select class="form-control" id="configCampaign" ${creating?'disabled':''}>${(creating?[c]:state.campaigns).map(campaign=>`<option value="${esc(campaign.id)}">${esc(campaign.title)}${campaign.enabled===false?' (حذف‌شده)':''}</option>`).join('')}</select></label><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign" ${creating?'hidden':''}>${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></div>
  <div class="split-manager">
  <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
@@ -1212,7 +1206,7 @@ function renderCampaignEditor(container,c){
   ${settingCheck('leaderboard','showScore','نمایش امتیاز کاربران',p.leaderboard.showScore)}
   <div class="config-fields">${fields.teams}</div>
  </section>
- </div><div class="config-actions config-save"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div></div>
+ </div><div class="config-actions config-save"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="returnHome" class="btn btn-ghost">بازگشت به پویش‌ها</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div></div>
  </div></div>`;
  bindCampaignImages(container);
  bindClickStats();
@@ -1265,7 +1259,6 @@ function renderCampaignEditor(container,c){
   jump('output');
  };
  let dirty=false;
- container.confirmLeave=()=>!dirty||confirm('تغییرات ذخیره نشده‌اند. از ویرایش پویش خارج شویم؟');
  const publicLink=new URL(/\/admin(?:\/index\.html|\/)?$/.test(location.pathname)?'../':'./',location.href);
  if(location.protocol==='file:')publicLink.pathname+='index.html';
  publicLink.searchParams.set('campaign',c.id);
