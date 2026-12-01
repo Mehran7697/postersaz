@@ -347,12 +347,26 @@ body[data-role="student"].studio-paginated .gq-free{font-size:11px}
 
 /* The counter spans the cover while the other content keeps its usual gutters. */
 body[data-role="student"].studio-paginated .gq-intro-shell,
-body[data-role="student"].studio-paginated .ss-wizard-cover{padding-inline:0;padding-block-end:0;overflow-y:auto;flex-direction:column}
+body[data-role="student"].studio-paginated .ss-wizard-cover{padding-inline:0;padding-block-end:0;overflow:clip;flex-direction:column}
 body[data-role="student"].studio-paginated .gq-intro-inner,
-body[data-role="student"].studio-paginated .ss-wizard-cover-inner{display:grid;width:100%;flex:none;margin:auto 0;grid-template-columns:minmax(clamp(18px,5vw,64px),1fr) minmax(0,var(--cover-content-width,950px)) minmax(clamp(18px,5vw,64px),1fr);justify-items:start}
+body[data-role="student"].studio-paginated .ss-wizard-cover-inner{display:grid;width:100%;min-height:0;flex:1;margin:0;align-content:center;grid-template-columns:minmax(clamp(18px,5vw,64px),1fr) minmax(0,var(--cover-content-width,950px)) minmax(clamp(18px,5vw,64px),1fr);justify-items:start}
 body[data-role="student"].studio-paginated .ss-wizard-cover-inner{--cover-content-width:1120px}
 body[data-role="student"].studio-paginated .gq-intro-inner > *,
 body[data-role="student"].studio-paginated .ss-wizard-cover-inner > *{grid-column:2}
+@media(max-height:680px){
+ body[data-role="student"].studio-paginated :is(.gq-intro-shell,.ss-wizard-cover){padding-block-start:8px}
+ body[data-role="student"].studio-paginated :is(.gq-intro-heading,.ss-wizard-cover h1){
+  font-size:clamp(20px,7dvh,52px);line-height:1.15;margin:6px 0;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden
+ }
+ body[data-role="student"].studio-paginated :is(.gq-intro-desc,.ss-wizard-cover p){
+  font-size:clamp(11px,3dvh,16px);line-height:1.55;margin:0 0 8px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden
+ }
+ body[data-role="student"].studio-paginated :is(.gq-intro-kicker,.ss-eyebrow){margin-block:4px}
+ body[data-role="student"].studio-paginated .campaign-participants{padding-block:5px}
+ body[data-role="student"].studio-paginated .campaign-participants strong{font-size:clamp(24px,7dvh,46px)}
+}
 
 
 .ss-card-picker{width:min(100%,760px);min-width:0;margin:0 auto;padding:2px;border:0}
@@ -379,7 +393,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  --forest:#143f38; --rule:#d7e3df; --muted:#526963;
  max-width:1200px; margin:auto; padding:clamp(16px,4vw,48px); color:#16342f;
 }
-.manager-workspace {max-width:1600px;padding-inline:clamp(12px,2vw,32px)}
+.campaign-home.manager-workspace {max-width:none;padding-inline:0}
 .manager-layout {display:grid;grid-template-columns:180px minmax(0,1fr);align-items:start;gap:clamp(16px,3vw,36px)}
 .manager-sections {position:sticky;top:16px;display:grid;gap:4px;padding:8px;background:white;border:1px solid var(--rule);border-radius:16px}
 .manager-sections button {border:0;background:transparent;color:var(--forest);text-align:start;font:inherit;min-height:44px;padding:8px 12px;border-radius:10px}
@@ -452,8 +466,8 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 /* The central manager uses the full page while sharing the app shell. */
 body[data-role="central"] :is(#sidebar,.topbar,#studentBottomNav){display:none}
 body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
-#managerContent>.config-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--rule);border-radius:14px}
-.config-campaign-picker{display:grid;gap:5px;max-width:440px;min-width:0}
+#managerContent>.config-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:0 0 16px;padding:14px 16px;background:#fff;border-block:1px solid var(--rule)}
+.config-campaign-picker{display:grid;gap:5px;min-width:0}
 .config-campaign-picker label{font-size:13px;font-weight:700;color:var(--forest)}
 .config-campaign-picker select{min-width:0;min-height:44px;text-overflow:ellipsis}
 .config-top #toggleCampaign{min-height:44px}
@@ -463,6 +477,7 @@ body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padd
  #managerContent>.config-top{gap:8px;padding:10px}
  .config-top #toggleCampaign{padding-inline:8px;font-size:11px}
 }
+#managerContent>.split-manager,#managerContent>.setting-panel{width:calc(100% - clamp(24px,4vw,64px));max-width:1600px;margin-inline:auto}
 #managerContent>.split-manager{border:0;border-top:1px solid #d8e3df;border-radius:0;min-height:calc(100vh - 150px)}
 #view-permissions .manager-controls{align-self:stretch}
 
