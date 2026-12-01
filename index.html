@@ -198,7 +198,7 @@ body[data-role="student"] #view-studio{overflow:hidden}
 .student-studio .gq-intro-kicker{color:var(--uiAccent,#dfff69);font-weight:900;letter-spacing:1px;font-size:12px;margin:32px 0 13px;direction:ltr;text-align:right}
 .student-studio .gq-intro-heading{font-size:clamp(42px,6.7vw,83px);line-height:1.25;letter-spacing:-2px;font-weight:900;color:#fff;max-width:760px;margin:0 0 20px}
 .student-studio .gq-intro-heading em{font-style:normal;color:var(--uiAccent,#dfff69);display:block}
-.student-studio .campaign-participants{width:100%;text-align:center;color:#e9f4e6;background:radial-gradient(ellipse at center,#23432ee6,#0b1510db 75%);border-block:1px solid color-mix(in srgb,var(--uiAccent,#dfff69) 37%,transparent);padding:clamp(10px,2.5svh,22px) 16px;margin:0;flex:none;line-height:1.4}
+.student-studio .campaign-participants{width:100%;align-self:stretch;margin-block-start:auto;text-align:center;color:#e9f4e6;background:radial-gradient(ellipse at center,#23432ee6,#0b1510db 75%);border-block:1px solid color-mix(in srgb,var(--uiAccent,#dfff69) 37%,transparent);padding:clamp(10px,2.5svh,22px) 16px;flex:none;line-height:1.4}
 .student-studio .campaign-participants strong{display:block;color:var(--uiAccent,#dfff69);font-size:clamp(36px,7vw,68px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .student-studio .campaign-participants span{display:block;margin-top:4px;font-size:clamp(13px,2.5vw,17px);font-weight:800}
 .student-studio .campaign-participants small{display:block;margin-top:3px;color:#d3dfcf;font-size:10px}
@@ -450,13 +450,12 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
 }
 
 /* The central manager uses the full page while sharing the app shell. */
-body[data-role="central"] :is(#sidebar,.topbar,.copyright,#studentBottomNav){display:none}
+body[data-role="central"] :is(#sidebar,.topbar,#studentBottomNav){display:none}
 body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padding:0}
 #managerContent>.config-top{padding-inline:clamp(12px,3vw,36px);margin-block:12px}
 #managerContent>.split-manager{border:0;border-top:1px solid #d8e3df;border-radius:0;min-height:calc(100vh - 150px)}
 #view-permissions .manager-controls{align-self:stretch}
 
-body[data-role="student"] .copyright{display:none}
 .config-group{border:1px solid #d9d5e4;border-radius:10px;padding:10px 12px;margin:0}
 .config-question-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
 .config-question-options legend{font-weight:700;overflow-wrap:anywhere}
@@ -512,7 +511,6 @@ body[data-role="student"] .copyright{display:none}
   <section class="view" id="view-lottery"></section>
   <section class="view" id="view-admin"></section>
   <section class="view" id="view-billing"></section><section class="view" id="view-permissions"></section>
-  <div class="copyright">پوسترساز · استودیوی دانش‌آموز بازطراحی‌شده؛ تنظیمات در همین مرورگر ذخیره می‌شوند، دسترسی‌ها امنیت سروری ندارند و به شاد متصل نیستند</div>
  </div>
 </main>
 <nav id="studentBottomNav" aria-label="بخش‌های دانش‌آموز">
@@ -710,7 +708,7 @@ function recordGeneratedPoster(c){
 function campaignParticipantsHTML(c){
  if(c.studentContent?.counter===false)return '';
  const total=campaignPosterCount(c);
- return `<div class="campaign-participants"><strong>${fmt(total)}</strong><span>${esc(campaignPosterLabel(c))}</span><small>${studentCopy(c,'counterNote')}</small></div>`;
+ return `<footer class="campaign-participants"><strong>${fmt(total)}</strong><span>${esc(campaignPosterLabel(c))}</span><small>${studentCopy(c,'counterNote')}</small></footer>`;
 }
 function posterAuthorsTable(authors){
  return `<section class="card module-box poster-authors"><h4>تعداد پوسترهای هر سازنده</h4>${authors.length?`<div class="table-wrap"><table class="table"><thead><tr><th scope="col">نام نمایشی</th><th scope="col">تعداد پوسترهای ثبت‌شده</th></tr></thead><tbody>${authors.map(({name,count})=>`<tr><td class="name">${esc(name)}</td><td>${fmt(count)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">هنوز پوستری ثبت نشده است.</p>'}</section>`;
