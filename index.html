@@ -496,7 +496,14 @@ body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padd
 #managePosterForm label{display:grid;gap:5px;margin-bottom:14px}#managePosterForm textarea{min-height:100px}
 @media(max-width:800px){.manager-workspace{grid-template-columns:minmax(0,1fr)}}
 .managed-choice{display:flex;align-items:stretch;gap:6px;min-width:0}.managed-choice>.gq-choice{flex:1;min-width:0}.managed-pencil{border:1px solid #718171;border-radius:8px;background:#16261d;color:#fff;padding:4px 8px;cursor:pointer}body[data-manager-mode="stats"] .managed-pencil{display:none}body [data-preview-stat]::after{content:attr(data-preview-stat);display:block;flex:0 0 auto;border-radius:6px;padding:3px 7px;background:#18261d;color:white;font-weight:700;line-height:1.6;font-size:12px;margin-inline-start:auto}.gq-choice[data-preview-stat]{flex-wrap:wrap}.gq-overline[data-preview-total]::after{content:attr(data-preview-total);margin-inline-start:10px}body [data-preview-stat]:is(.ss-color){width:auto;min-width:45px;height:auto}
-</style>
+.split-manager.flow-preview-closed{grid-template-columns:minmax(0,1fr)}.flow-preview-closed>.device-pane{display:none}.flow-builder{direction:rtl}.flow-builder:not([hidden]){display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2fr);gap:18px;padding:18px}
+.flow-builder aside{background:#eff6f3;border-radius:12px;padding:12px}.flow-builder p{font-size:12px;color:#516960}
+.flow-builder button{font:inherit;color:#20443a;border:1px solid #cbded6;background:white;border-radius:9px;padding:9px;min-height:44px;text-align:start}
+.flow-builder button:disabled{opacity:.5}.flow-edge,#flowLibrary button{width:100%;margin-block:3px}
+#flowQuestions{margin-block:10px;padding:10px;min-height:92px;border:1px dashed #91b6a7;border-radius:12px}
+#flowQuestions article{padding-block:6px;border-bottom:1px solid #dde7e2}#flowQuestions article>button{width:100%;font-weight:bold}
+#flowQuestions article>div{display:flex;gap:4px;margin-top:3px}
+@media(max-width:850px){.flow-builder:not([hidden]){grid-template-columns:1fr}#flowLibrary{display:flex;gap:6px;overflow-x:auto}#flowLibrary button{min-width:140px}}</style>
 </head>
 <body class="app-booting" data-role="student">
 <noscript><p>برای باز کردن پوسترساز، جاوااسکریپت مرورگر را فعال کن.</p></noscript>
@@ -626,7 +633,7 @@ function trackStudentClick(event){
  const button=event.target.closest('button');
  if(!button||button.disabled||!button.closest('#view-studio,#view-invites,#view-leaderboard,#studentBottomNav,#modalOverlay'))return;
  const c=getCamp(state.selectedCampaign),d=button.dataset;
- const key=button.id==='gq-next'?'quiz-next:'+guidedQuizFor(c.id).step:button.id==='gq-back'?'quiz-back:'+guidedQuizFor(c.id).step:button.id||(d.gqAnswer?'answer:'+guidedQuizFor(c.id).step+':'+d.gqAnswer:
+ const key=button.id==='gq-next'?'quiz-next:'+questionOrder(c)[guidedQuizFor(c.id).step]:button.id==='gq-back'?'quiz-back:'+questionOrder(c)[guidedQuizFor(c.id).step]:button.id||(d.gqAnswer?'answer:'+questionOrder(c)[guidedQuizFor(c.id).step]+':'+d.gqAnswer:
   d.gqSuggestion!==undefined?'suggestion:'+d.gqSuggestion:
   d.ssCard?'card:'+d.ssCard:
   d.ssColor?'color:'+paletteFor(c).findIndex(([color])=>color===d.ssColor):
@@ -1015,12 +1022,17 @@ function exportStudentSettings(){
  const url=URL.createObjectURL(new Blob(['window.posterSettings = '+JSON.stringify(data,null,2)+';\n'],{type:'text/javascript;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='student-settings.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function questionOrder(c){
+ const all=GUIDED_QUESTIONS.map((_,i)=>i);
+ const order=c.studentContent?.questionOrder;
+ return Array.isArray(order)?[...new Set(order.filter(i=>all.includes(i)))]:all;
+}
 function managerStages(c){
  const rules=rulesFor(c);
  if(!rules.student.studio)return [];
  const stages=[['intro','صفحهٔ شروع']];
  if(rules.studio.showText&&rules.studio.guidedQuestions){
-  GUIDED_QUESTIONS.forEach((_,i)=>stages.push(['q'+i,'سؤال '+fmt(i+1)+' · '+questionFor(c,i).title]));
+  questionOrder(c).forEach((i,pos)=>stages.push(['q'+i,'سؤال '+fmt(pos+1)+' · '+questionFor(c,i).title]));
   stages.push(['suggest','جمله‌های پیشنهادی']);
  }
  return stages.concat([['write','متن و مشخصات'],['design','کارت و رنگ'],['output','پوستر نهایی']]);
@@ -1113,15 +1125,19 @@ function renderCampaignEditor(container,c){
  const sections={intro:'صفحهٔ شروع',design:'طراحی پوستر',questions:'سؤال‌ها',output:'خروجی پوستر',features:'امکانات دانش‌آموز',competition:'دعوت و رقابت'};
  const stages=managerStages(c);
  container.innerHTML=`
- <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div>
+ <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><h2>${creating?'ایجاد پویش':'ویرایش پویش'}</h2><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="flowPreviewToggle" class="btn btn-soft" aria-expanded="false" aria-controls="flowPreview">پیش‌نمایش</button><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div>
   <nav class="manager-tabs" aria-label="بخش‌های مدیریت">${[['workspace','پویش'],['art','پس‌زمینه‌ها'],['stats','آمار']].map(([key,label])=>`<button type="button" data-area="${key}">${label}</button>`).join('')}</nav>
  </header>
- <div class="split-manager">
- <aside class="device-pane"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
+ <div class="split-manager flow-preview-closed">
+ <aside class="device-pane" id="flowPreview"><label for="previewStage">پیش‌نمایش دانش‌آموز</label><select class="form-control" id="previewStage">${stages.map(([key,label])=>`<option value="${key}">${esc(label)}</option>`).join('')}</select>
  ${c.enabled===false||!stages.length?'<p>پیش‌نمایش دانش‌آموز برای این پویش غیرفعال است.</p>':'<iframe id="managerPreview" title="پیش‌نمایش تعاملی پویش"></iframe>'}</aside>
  <div class="manager-controls">
  <div class="manager-content"> <details class="config-more"><summary>همهٔ تنظیمات پویش</summary><nav class="config-nav" aria-label="بخش‌های ویرایش پویش">${Object.entries(sections).map(([key,label])=>`<button type="button" class="btn btn-ghost" data-config-step="${key}">${label}</button>`).join('')}</nav><button type="button" class="btn btn-ghost btn-sm" id="toggleCampaign" ${creating?'hidden':''}>${c.enabled===false?'بازیابی پویش':'حذف پویش'}</button></details>
- <section class="card config-page" data-config-page="workspace"><h3>مراحل پویش</h3><nav class="stage-links">${stages.map(([key,label])=>`<button class="btn btn-ghost" type="button" data-jump="${key}">${esc(label)}</button>`).join('')}</nav></section>
+ <section class="card config-page flow-builder" data-config-page="workspace">
+ <aside><h3>سؤال‌های پیشنهادی</h3><p>برای افزودن، انتخاب کنید یا روی بوم بکشید.</p><div id="flowLibrary"></div></aside>
+ <div><h3>بوم پویش</h3><button type="button" class="flow-edge" data-jump="intro">صفحهٔ شروع</button>
+ <div id="flowQuestions" aria-label="سؤال‌های بوم"></div>
+ <button type="button" class="flow-edge" data-jump="output">صفحهٔ پایان</button></div></section>
   <section class="card setting-panel config-page" data-config-page="art"><h3>پس‌زمینه‌ها و کارت‌ها</h3><div class="manager-template-tools"><label>کارت مقصد<select class="form-control" id="templateTarget"></select></label><button type="button" class="btn btn-ghost" id="blankPoster">شروع از طرح خالی</button></div><div class="manager-template-grid" id="templateGrid" aria-label="قالب‌های آماده"></div><div id="artFields"></div></section>
   <dialog id="transparencyDialog"><div class="transparency-copy"><strong>ناحیهٔ شفاف پیدا نشد</strong><p>اگر تصویرت قاب دارد، مرحلهٔ بعد را بزن و بخش وسط آن را با قلم پاک‌کن شفاف کن.</p></div><div class="transparency-editor" hidden><label>اندازهٔ قلم <input type="range" id="eraseBrush" min="8" max="120" value="38"></label><canvas id="eraseCanvas"></canvas><div><button type="button" class="btn btn-ghost" id="eraseCancel">بازگشت</button><button type="button" class="btn btn-primary" id="eraseSave">ذخیرهٔ قاب</button></div></div><div class="row-flex"><button type="button" class="btn btn-ghost" id="transparencyClose">بستن</button><button type="button" class="btn btn-primary" id="transparencyNext">بعدی</button></div></dialog>
  <section class="card setting-panel config-page" data-config-page="intro"><div class="row-flex"><h3>صفحهٔ شروع</h3><a class="btn btn-ghost" id="configPublicLink" target="_blank" rel="noopener">لینک عمومی پویش</a></div><div class="config-intro"><div class="config-fields">${fields.intro}</div><aside class="config-preview"><small>پیش‌نمایش صفحهٔ شروع</small><p id="cfg-preview-campaign"></p><h3 id="cfg-preview-title"></h3><p id="cfg-preview-intro"></p><span class="config-preview-start" id="cfg-preview-start"></span><div id="cfg-preview-counter"><strong id="cfg-preview-count"></strong><span id="cfg-preview-label"></span></div></aside></div></section>
@@ -1243,7 +1259,7 @@ function renderCampaignEditor(container,c){
   panel.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.area===key)));
   panel.querySelector('.config-more').hidden=key!=='workspace';
   send({type:'manager-mode',mode:managerMode});
-  if(key==='workspace'&&currentStage)stageEditor(currentStage);else showConfigSection(key);
+  showConfigSection(key);if(key==='workspace')drawFlow();
  }
  panel.querySelectorAll('[data-area]').forEach(b=>b.onclick=()=>openArea(b.dataset.area));
  panel.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));
@@ -1256,7 +1272,7 @@ function renderCampaignEditor(container,c){
  window.onmessage=e=>{
   if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return;
   if(e.data?.type==='manager-position'&&e.data.key!==currentStage&&stages.some(([id])=>id===e.data.key)){
-   selectStage(e.data.key);if(area==='workspace')stageEditor(currentStage);
+   selectStage(e.data.key);if(area==='workspace'&&!panel.querySelector('.flow-builder').hidden)return;if(area==='workspace')stageEditor(currentStage);
   }
   if(e.data?.type==='manager-stage'){openArea('workspace');stageEditor(currentStage,e.data.option)}
  };
@@ -1313,12 +1329,44 @@ function renderCampaignEditor(container,c){
   clearTimeout(draftTimer);
   closeCampaignEditor();campaignHomeTab='active';campaignHome();
  };
- selectStage(currentStage);openArea('workspace');
- if(creating){
-  jump('intro');
-  const title=panel.querySelector('[data-content=title]');
-  title.closest('details').open=true;title.focus();
+ const previewToggle=$('flowPreviewToggle');
+ previewToggle.onclick=()=>{
+  const closed=panel.querySelector('.split-manager').classList.toggle('flow-preview-closed');
+  previewToggle.setAttribute('aria-expanded',String(!closed));
+ };
+ const flowOrder=questionOrder(c);
+ panel.dataset.flowOrder=JSON.stringify(flowOrder);
+ const library=$('flowLibrary'),canvas=$('flowQuestions');
+ function drawFlow(){
+  const title=i=>esc(panel.querySelector('[data-content="q'+i+'"]')?.value||questionFor(c,i).title);
+  library.innerHTML=GUIDED_QUESTIONS.map((_,i)=>`<button type="button" draggable="${!flowOrder.includes(i)}" data-add="${i}" ${flowOrder.includes(i)?'disabled':''}>${title(i)}</button>`).join('');
+  canvas.innerHTML=flowOrder.map((i,pos)=>`<article><button type="button" data-edit="${i}">سؤال ${fmt(pos+1)} · ${title(i)}</button><div><button type="button" data-move="-1" data-pos="${pos}" aria-label="انتقال به بالا" ${pos?'':'disabled'}>↑</button><button type="button" data-move="1" data-pos="${pos}" aria-label="انتقال به پایین" ${pos===flowOrder.length-1?'disabled':''}>↓</button><button type="button" data-remove="${i}">حذف</button></div></article>`).join('')||'<p>سؤال را اینجا اضافه کنید.</p>';
  }
+ function syncFlow(){
+  panel.dataset.flowOrder=JSON.stringify(flowOrder);dirty=true;
+  $('configStatus').textContent='تغییرات ذخیره نشده';
+  const next=managerStages(campaignDraft(c,panel));stages.splice(0,stages.length,...next);
+  stageSelect.innerHTML=stages.map(([id,label])=>`<option value="${id}">${esc(label)}</option>`).join('');
+  selectStage(stages.some(([id])=>id===currentStage)?currentStage:'intro');
+  drawFlow();sendDraft();
+ }
+ function addFlow(value){
+  const i=Number(value);
+  if(value===''||!Number.isInteger(i)||!GUIDED_QUESTIONS[i]||flowOrder.includes(i))return;
+  flowOrder.push(i);syncFlow();
+ }
+ library.onclick=e=>{const b=e.target.closest('[data-add]');if(b)addFlow(b.dataset.add)};
+ library.ondragstart=e=>{const b=e.target.closest('[data-add]');if(b)e.dataTransfer.setData('application/x-postersaz-question',b.dataset.add)};
+ canvas.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-postersaz-question'))e.preventDefault()};
+ canvas.ondrop=e=>{e.preventDefault();addFlow(e.dataTransfer.getData('application/x-postersaz-question'))};
+ canvas.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit!==undefined){jump('q'+b.dataset.edit);return}
+  if(b.dataset.remove!==undefined)flowOrder.splice(flowOrder.indexOf(Number(b.dataset.remove)),1);
+  else if(b.dataset.move){const pos=Number(b.dataset.pos);flowOrder.splice(pos+Number(b.dataset.move),0,flowOrder.splice(pos,1)[0])}
+  syncFlow();
+ };
+ selectStage(currentStage);openArea('workspace');
  updatePreview();
 }
 function saveCampaignDesign(c,panel,publish=false){
@@ -1362,6 +1410,7 @@ function campaignDraft(source,panel){
  c.teams=[...new Set(teams.split(/[,،]/).map(name=>name.trim()).filter(Boolean))];c.title=title;c.description=description;c.goal=Math.max(1,Number(goal)||1);c.type=type||source.type;c.base=Number(base);c.defaultText=defaultText;
  c.studentContent={...c.studentContent,...content,counter:readField('display','counter'),showCards:readField('display','showCards')};
 
+ if(panel.dataset.flowOrder)c.studentContent.questionOrder=JSON.parse(panel.dataset.flowOrder);
  c.permissions={
   student:{studio:readField('student','studio'),invites:readField('student','invites'),leaderboard:readField('student','leaderboard')},
   studio:{showName:readField('studio','showName'),showText:readField('studio','showText'),allowPhoto:rulesFor(c).studio.allowPhoto,allowColors:readField('studio','allowColors'),allowVideo:readField('studio','allowVideo'),guidedQuestions:readField('studio','guidedQuestions')},
@@ -1556,7 +1605,7 @@ async function recordVideo(){if(recording)return;const canvas=$('posterCanvas');
 function startCampaignDesign(){
  closeCampaignEditor();
  const id='camp'+Date.now();
- newCampaign={id,title:'',description:'',goal:10000,base:0,type:'مناسبتی',emoji:'✨',color1:'#5244ac',color2:'#a68ef3',teams:[],defaultText:'من در این پویش مشارکت می‌کنم!',studentContent:{showCards:true},enabled:true,lifecycle:'draft'};
+ newCampaign={id,title:'',description:'',goal:10000,base:0,type:'مناسبتی',emoji:'✨',color1:'#5244ac',color2:'#a68ef3',teams:[],defaultText:'من در این پویش مشارکت می‌کنم!',studentContent:{showCards:true,questionOrder:[]},enabled:true,lifecycle:'draft'};
  try{sessionStorage.setItem(newCampaignPreviewKey,JSON.stringify(newCampaign))}catch{}
  managerSection='campaigns';
  campaignHome();
@@ -1658,7 +1707,8 @@ function renderStudentGuidedQuiz(c){
   });
   return;
  }
- if(q.step>=5){
+ const order=questionOrder(c);
+ if(q.step>=order.length){
   if(!q.suggestions.length)q.suggestions=createGuidedSuggestions(q.answers,c);
   $('view-studio').innerHTML=`<div class="student-studio" style="${studentStyle(c)}"><section class="gq-shell" ${cover?`style="${cover}"`:''}><div class="gq-inner">${top}
     <h2 class="gq-title">${studentCopy(c,"suggestTitle")}</h2>
@@ -1670,27 +1720,27 @@ function renderStudentGuidedQuiz(c){
   document.querySelectorAll('[data-gq-suggestion]').forEach(button=>button.addEventListener('click',()=>{
    finishGuidedQuiz(c,q.suggestions[Number(button.dataset.gqSuggestion)]);
   }));
-  $('gq-edit-answers')?.addEventListener('click',()=>{q.step=4;renderStudentGuidedQuiz(c)});
+  $('gq-edit-answers')?.addEventListener('click',()=>{q.step=Math.max(0,order.length-1);if(!order.length)q.introSeen=false;renderStudentGuidedQuiz(c)});
   $('gq-write-own')?.addEventListener('click',()=>finishGuidedQuiz(c,''));
   return;
  }
- const question=questionFor(c,q.step);const selected=q.answers[q.step];
+ const question=questionFor(c,order[q.step]);const selected=q.answers[order[q.step]];
  const managed=studentPreview&&routeParams.get('managed')==='1'&&parent!==window;
  const opts=question.options.map((opt,i)=>`${managed?'<div class="managed-choice">':''}<button type="button" class="gq-choice" data-gq-answer="${opt.id}" aria-pressed="${selected===opt.id}"><span class="gq-emoji">${esc(opt.emoji)}</span><span><strong>${esc(opt.label)}</strong><small>${esc(opt.sub)}</small></span></button>${managed?`<button type="button" class="managed-pencil" data-option-field="${i}" aria-label="ویرایش گزینهٔ ${fmt(i+1)}">ویرایش</button></div>`:''}`).join('');
  $('view-studio').innerHTML=`<div class="student-studio" style="${studentStyle(c)}"><section class="gq-shell" ${cover?`style="${cover}"`:''}><div class="gq-inner">${top}
-  <div class="gq-progress" role="progressbar" aria-label="پیشرفت پنج سؤال" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${q.step}">${Array.from({length:5},(_,i)=>`<span class="${i<=q.step?'done':''}"></span>`).join('')}</div>
-  <div class="gq-overline">سؤال ${fmt(q.step+1)} از ۵</div><h1 class="gq-title">${esc(question.title)}</h1><p class="gq-desc">${esc(question.hint)}</p>
+  <div class="gq-progress" role="progressbar" aria-label="پیشرفت سؤال‌ها" aria-valuemin="0" aria-valuemax="${order.length}" aria-valuenow="${q.step}">${Array.from({length:order.length},(_,i)=>`<span class="${i<=q.step?'done':''}"></span>`).join('')}</div>
+  <div class="gq-overline">سؤال ${fmt(q.step+1)} از ${fmt(order.length)}</div><h1 class="gq-title">${esc(question.title)}</h1><p class="gq-desc">${esc(question.hint)}</p>
   <div class="gq-choices" role="group" aria-label="گزینه‌های پاسخ">${opts}</div>
-  <div class="gq-controls"><button class="gq-back" type="button" id="gq-back" ${q.step===0?'disabled':''}>${studentCopy(c,"quizPrevious")}</button><button class="gq-next" type="button" id="gq-next" ${selected?'':'disabled'}>${q.step===4?studentCopy(c,'quizFinish'):studentCopy(c,'quizNext')+' ←'}</button></div>
+  <div class="gq-controls"><button class="gq-back" type="button" id="gq-back" ${q.step===0?'disabled':''}>${studentCopy(c,"quizPrevious")}</button><button class="gq-next" type="button" id="gq-next" ${selected?'':'disabled'}>${q.step===order.length-1?studentCopy(c,'quizFinish'):studentCopy(c,'quizNext')+' ←'}</button></div>
   
  </div></section></div>`;
  document.querySelectorAll('[data-gq-answer]').forEach(b=>b.addEventListener('click',()=>{
-  q.answers[q.step]=b.dataset.gqAnswer;
+  q.answers[order[q.step]]=b.dataset.gqAnswer;
   document.querySelectorAll('[data-gq-answer]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   $('gq-next').disabled=false;
  }));
  $('gq-next')?.addEventListener('click',()=>{
-  if(!q.answers[q.step])return;
+  if(!q.answers[order[q.step]])return;
   q.step++;
   q.suggestions=[];
   renderStudentGuidedQuiz(c);
@@ -1910,7 +1960,7 @@ if(studentPreview&&routeParams.get('managed')==='1'&&window.parent!==window){
  const targetOrigin=location.origin==='null'?'*':location.origin;
  function stage(){
   if(view==='leaderboard'||view==='invites')return {section:'competition'};
-  if($('view-studio').querySelector('.gq-choices'))return {section:'questions',question:guidedQuizFor(campaign.id).step};
+  if($('view-studio').querySelector('.gq-choices'))return {section:'questions',question:questionOrder(campaign)[guidedQuizFor(campaign.id).step]};
   if($('view-studio').querySelector('.gq-suggestions'))return {section:'questions',question:GUIDED_QUESTIONS.length+1};
   if($('view-studio').querySelector('.gq-intro-shell')||studentStudioPage===0)return {section:'intro'};
   return {section:studentStudioPage===3?'output':'design'};
@@ -1920,7 +1970,7 @@ if(studentPreview&&routeParams.get('managed')==='1'&&window.parent!==window){
   if(mode!=='stats')return;
   const counts=readCampaignAnalytics(campaign).clicks||{};
   const count=key=>Number(counts[key]?.count)||0;
-  const step=guidedQuizFor(campaign.id).step,choices=[...document.querySelectorAll('[data-gq-answer]')];
+  const step=questionOrder(campaign)[guidedQuizFor(campaign.id).step],choices=[...document.querySelectorAll('[data-gq-answer]')];
   const value=b=>count('answer:'+step+':'+b.dataset.gqAnswer);
   const total=choices.reduce((sum,b)=>sum+value(b),0);
   const heading=document.querySelector('.gq-overline');
@@ -1951,8 +2001,8 @@ if(studentPreview&&routeParams.get('managed')==='1'&&window.parent!==window){
   quiz.introSeen=key!=='intro';
   quiz.finished=['write','design','output'].includes(key);
   if(key==='intro')quiz.step=0;
-  if(question)quiz.step=Number(question[1]);
-  if(key==='suggest')quiz.step=GUIDED_QUESTIONS.length;
+  if(question)quiz.step=questionOrder(campaign).indexOf(Number(question[1]));
+  if(key==='suggest')quiz.step=questionOrder(campaign).length;
   studentStudioPage=({write:1,design:2,output:3})[key]||0;
   if(key==='output'&&quiz.chosenText.trim().length<8)quiz.chosenText=campaign.defaultText?.trim().length>=8?campaign.defaultText:'این جمله برای پیش‌نمایش پوستر است.';
   navigate('studio');reportPosition();
