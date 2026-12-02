@@ -217,6 +217,15 @@ input[type=range]{width:100%;accent-color:var(--green)}
 .glass div{border:1px solid var(--m-line);background:#ffffff14;border-radius:10px;padding:5px 9px;font-size:10px}
 .glass div.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
 /* poster */
+.pv-poster-screen{padding:0;--poster-text-bottom:max(15%,92px)}
+.pv-poster-screen #ppv{position:absolute;inset:0}
+.pv-poster-screen .poster{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0}
+.pv-poster-screen .poster .ft{bottom:62px}
+.pv-poster-screen .pv-poster-close{position:absolute;z-index:1;inset-block-start:12px;inset-inline-start:12px;min-width:40px;min-height:40px;display:grid;place-items:center;border:1px solid #ff9a94;border-radius:10px;background:#b42327;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.pv-poster-screen .pv-poster-close:hover{background:#971c21}
+.pv-poster-screen .pv-poster-close:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pv-poster-screen .glass{position:absolute;z-index:1;inset:auto 0 0;padding:16px 6px 10px;background:linear-gradient(transparent,#090e0be8);gap:4px}
+.pv-poster-screen .glass div{padding-inline:6px;white-space:nowrap}
 .poster{position:relative;aspect-ratio:3/4;overflow:hidden;background-size:cover;background-position:center;color:#fff;border:1px solid #ffffff55;border-radius:4px}
 .poster .ov{position:absolute;inset:0}
 .poster .num{position:absolute;top:4%;right:6%;font-size:15cqw;font-weight:800;line-height:1;opacity:.95}
@@ -554,14 +563,15 @@ function pvBody(c){
   <div class="hint" style="text-align:center">رنگ پوستر</div><div class="sws">${c.colors.map((k,i)=>`<i class="${(S.accI||0)===i?'on':''}" style="background:${k[0]}" title="${esc(k[1])}"></i>`).join('')}</div>
   <div class="ta">${esc(c.pt.sample)}</div><div class="ctl" style="margin-top:auto"><div class="bl" style="padding:8px 16px">دیدن پوستر ←</div><div class="bg2">قبلی</div></div></div>`;
  }
- return `<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp" style="padding-top:20px"><div style="width:26px;height:26px;border:1px solid var(--m-line);border-radius:8px;display:grid;place-items:center;align-self:flex-start;background:#ffffff14;font-size:12px">✕</div>
- <div class="pcont" style="width:80%;margin:10px auto 0" id="ppv"></div>
+ return `<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp pv-poster-screen">
+ <div class="pcont" id="ppv"></div>
+ <button type="button" class="pv-poster-close" data-pv="design" aria-label="بستن پیش‌نمایش پوستر">✕</button>
  <div class="glass"><div class="p">⬇ دانلود</div><div>🔗 لینک</div><div>⤴ اشتراک</div><div>✎ ویرایش</div></div></div>`;
 }
 function renderPoster(box){renderPosterX(box,cur(),{})}
 function renderPosterX(box,c,o){
  const p=c.pt,acc=c.colors[o.acc??(S.accI||0)][0],card=c.cards[(o.card??c.defCard)%c.cards.length],txt=o.sample??p.sample,nm=o.name??p.name;
- const pos={top:'top:17%',middle:'top:50%;transform:translateY(-50%)',bottom:'bottom:15%'}[p.pos];
+ const pos={top:'top:17%',middle:'top:50%;transform:translateY(-50%)',bottom:'bottom:var(--poster-text-bottom,15%)'}[p.pos];
  const fs=(len=>len>90?5.2:len>60?6.2:7.4)(txt.length)*p.size/100;
  box.innerHTML=`<div class="poster" style="background-image:${bgOf(card.img,card.g)}"><div class="ov" style="background:linear-gradient(0deg,rgba(8,14,10,${p.dark/100+.25}) 0%,rgba(8,14,10,${p.dark/160}) 70%)"></div>
  ${p.showNum&&p.num?`<div class="num" style="color:${acc}">${esc(p.num)}</div>`:''}<div class="lab" style="color:${acc}">${esc(p.label)}</div>
