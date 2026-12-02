@@ -232,7 +232,7 @@ input[type=range]{width:100%;accent-color:var(--green)}
 .glass div.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
 /* poster */
 .pv-poster-screen{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px 10px 10px}
-.pv-poster-screen #ppv{min-width:0;min-height:0}
+.pv-poster-screen :is(#ppv,#fl_poster){min-width:0;min-height:0}
 .pv-poster-screen .poster{width:100%;height:100%;aspect-ratio:auto;border-radius:8px}
 .pv-poster-screen .pv-poster-close{justify-self:start;width:40px;height:40px;display:grid;place-items:center;padding:0;border:1px solid #ff9a94;border-radius:10px;background:#b42327;color:#fff;cursor:pointer}
 .pv-poster-close::before,.pv-poster-close::after{content:"";grid-area:1/1;width:18px;height:2px;border-radius:1px;background:currentColor}
@@ -315,7 +315,10 @@ details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 .phone .sws{display:flex;gap:9px;justify-content:center;margin-block:6px}
 .phone .glass button{border:1px solid var(--m-line);background:#ffffff14;border-radius:10px;padding:6px 11px;font:inherit;font-size:11px;color:var(--m-ink);cursor:pointer}
 .phone .glass button.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
-.fl-x{position:absolute;top:14px;left:14px;width:28px;height:28px;border:1px solid var(--m-line);border-radius:9px;background:#ffffff14;color:#fff;z-index:3;cursor:pointer}
+.fl-result-tools{display:grid;min-width:0;gap:6px}
+.fl-result-link{text-align:center;font-size:10.5px;color:var(--m-muted);overflow-wrap:anywhere}
+.phone .fl-result-tools .glass{flex-wrap:nowrap}
+.phone .fl-result-tools .glass button{min-width:0;padding:5px 6px;font-size:clamp(9px,1.8vw,11px)}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);background:var(--forest);color:#fff;padding:9px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60}
 :root[data-theme="dark"] .toast{color:#0d1512}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -331,6 +334,13 @@ details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
  .nav{display:flex;gap:4px}.nav button{width:auto;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.phone .fl-design{overflow-y:auto}
+.fl-design>*{flex-shrink:0}
+.phone .fl-design .cards3{flex:1 0 135px;align-items:end}
+.phone .fl-design .cards3 button.a{height:94%}
+.phone .fl-design .cards3 button.s{height:60%}
+.fl-design .fl-design-sentence{margin-block:6px 10px;overflow-wrap:anywhere}
+.fl-design .ctl{margin-top:0}
 </style>
 
 <div class="app">
@@ -746,16 +756,17 @@ function drawFlow(){
   <label class="lbl2" for="fl_name" style="margin-top:8px">نام یا لقب (اختیاری)</label><input type="text" id="fl_name" maxlength="30" value="${esc(FL.name)}" placeholder="مثلاً یک رؤیاباف">
   <div id="fl_msg" class="hint" style="color:#ffb4ab;min-height:18px;margin-top:4px"></div>${nav(true)}</div>`}
  else if(st==='design'){const n=c.cards.length,d=FL.card,order=n>=3?[(d+n-1)%n,d,(d+1)%n]:n===2?[(d+1)%2,d]:[d];
-  h=`${bg}<div class="mp"><div style="display:flex;justify-content:space-between;align-items:center">${tag}<span class="hint ltr">2 / 3</span></div><div class="prog"><i class="d"></i><i class="d"></i><i></i></div>
+  h=`${bg}<div class="mp fl-design"><div style="display:flex;justify-content:space-between;align-items:center">${tag}<span class="hint ltr">2 / 3</span></div><div class="prog"><i class="d"></i><i class="d"></i><i></i></div>
   <div class="ttl" style="margin-top:10px">پوسترت را شخصی کن</div>
   <div class="cards3">${order.map(i=>`<button class="${i===d?'a':'s'}" data-fl="card:${i}" style="background-image:${bgOf(c.cards[i].img,c.cards[i].g)}" aria-pressed="${i===d}">${esc(c.cards[i].name)}</button>`).join('')}</div>
   <div class="hint" style="text-align:center">رنگ پوستر</div><div class="sws">${c.colors.map((k,i)=>`<button class="${FL.acc===i?'on':''}" data-fl="acc:${i}" style="background:${k[0]}" aria-label="${esc(k[1])}" aria-pressed="${FL.acc===i}"></button>`).join('')}</div>
-  <div class="ta" style="border:1px solid var(--m-line);border-radius:10px;padding:8px 10px;font-size:12px;background:#0d1a12">${esc(FL.text)}</div>${nav(true,'دیدن پوستر ←')}</div>`}
+  <div class="ta fl-design-sentence">${esc(FL.text)}</div>${nav(true,'دیدن پوستر ←')}</div>`}
  else{
-  h=`<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp" style="padding-top:20px"><button class="fl-x" data-fl="restart" aria-label="بستن و شروع دوباره">✕</button>
-  <div class="pcont" style="width:80%;margin:14px auto 0" id="fl_poster"></div>
-  ${c.pt.linkOn!==false?`<div class="ltr" style="text-align:center;margin-top:10px;font-size:10.5px;color:var(--m-muted)">poster.example/p/${FL.id||(FL.id='x'+Math.random().toString(36).slice(2,7))}</div>`:''}
-  <div class="glass"><button class="p" data-fl="dl">⬇ دانلود</button>${c.pt.linkOn!==false?'<button data-fl="lk">🔗 لینک</button>':''}<button data-fl="sh">⤴ اشتراک</button><button data-fl="ed">✎ ویرایش</button></div></div>`}
+  h=`<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp pv-poster-screen"><button type="button" class="pv-poster-close" data-fl="restart" aria-label="بستن و شروع دوباره"></button>
+  <div class="pcont" id="fl_poster"></div>
+  <div class="fl-result-tools">
+  ${c.pt.linkOn!==false?`<div class="ltr fl-result-link">poster.example/p/${FL.id||(FL.id='x'+Math.random().toString(36).slice(2,7))}</div>`:''}
+  <div class="glass"><button class="p" data-fl="dl">⬇ دانلود</button>${c.pt.linkOn!==false?'<button data-fl="lk">🔗 لینک</button>':''}<button data-fl="sh">⤴ اشتراک</button><button data-fl="ed">✎ ویرایش</button></div></div></div>`}
  $('#flc').innerHTML=`<aside class="fl-steps"><h4>مرحله‌ها</h4>${l.map(k=>`<button data-fl="jump:${k}" class="${k===st?'on':''}"><i></i>${flLabel(c,k)}</button>`).join('')}<small>همه‌چیز را مثل دانش‌آموز امتحان کن. این پیش‌نمایش در آمار ثبت نمی‌شود.</small></aside>
  <div><div class="fl-banner"><span>پیش‌نمایش تعاملی</span><span><button data-fl="restart">شروع دوباره</button> <button data-fl="close" aria-label="بستن">✕ بستن</button></span></div><div class="phone fl-phone" style="--acc:${acc}">${h}</div></div>`;
  if(st==='result')renderPosterX($('#fl_poster'),c,{sample:FL.text,name:FL.name,card:FL.card,acc:FL.acc});
