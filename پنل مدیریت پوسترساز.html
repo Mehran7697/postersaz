@@ -1,0 +1,793 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>پنل مدیریت پوسترساز</title>
+<script>document.documentElement.setAttribute("dir","rtl");document.documentElement.setAttribute("lang","fa");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: right-hand sidebar (RTL) + workspace. Editor = form column + sticky live student preview. Tokens come from the existing prototype (forest green, lime, violet for secondary actions). */
+:root{
+ direction:rtl;
+ --bg:#f3f6f4;--surface:#fff;--surface-2:#eef3f0;--ink:#142a25;--muted:#5b6b66;--line:#dfe7e3;
+ --forest:#143f38;--green:#148779;--lime:#dfff69;--lime-ink:#15300a;--violet:#4f42cc;--violet-bg:#efedff;
+ --ok:#17633f;--ok-bg:#dff3e6;--warn:#8a5200;--warn-bg:#fff1d6;--bad:#a12d2d;--bad-bg:#fbe3e1;--shadow:0 12px 35px rgba(20,63,56,.07);
+ --font:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;
+ --m-bg:#0c1410;--m-surface:#19281e;--m-ink:#f3f8ee;--m-muted:#b9c4b9;--m-lime:#dfff69;--m-line:#ffffff30;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0d1512;--surface:#14201b;--surface-2:#1b2b24;--ink:#eaf2ed;--muted:#9fb1a8;--line:#26382f;--forest:#9fd8c6;--green:#4fc3b0;--violet:#b3abff;--violet-bg:#26234d;
+ --ok:#8fe0b0;--ok-bg:#12301f;--warn:#f2c06b;--warn-bg:#3a2c10;--bad:#f1a7a1;--bad-bg:#3a1816;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0d1512;--surface:#14201b;--surface-2:#1b2b24;--ink:#eaf2ed;--muted:#9fb1a8;--line:#26382f;--forest:#9fd8c6;--green:#4fc3b0;--violet:#b3abff;--violet-bg:#26234d;
+ --ok:#8fe0b0;--ok-bg:#12301f;--warn:#f2c06b;--warn-bg:#3a2c10;--bad:#f1a7a1;--bad-bg:#3a1816;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.85}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:var(--mono);font-size:.9em}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* sidebar */
+.side{background:var(--surface);border-inline-end:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--forest);color:var(--lime);display:grid;place-items:center;font-size:21px;transform:rotate(-5deg);flex:none}
+:root[data-theme="dark"] .logo{color:#143f38;background:var(--lime)}
+.brand b{display:block;font-size:18px;line-height:1.4}.brand small{color:var(--muted);font-size:11px}
+.nav button{display:flex;gap:11px;align-items:center;width:100%;border:0;background:none;padding:9px 12px;border-radius:11px;color:var(--muted);font-weight:500;text-align:right}
+.nav button:hover{background:var(--surface-2);color:var(--ink)}
+.nav button[aria-current="page"]{background:var(--forest);color:#fff;font-weight:700}
+:root[data-theme="dark"] .nav button[aria-current="page"]{color:#0d1512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav button[aria-current="page"]{color:#0d1512}}
+.nav svg{width:19px;height:19px;flex:none}
+.who{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:800;flex:none}
+.who small{display:block;color:var(--muted);font-size:11px;line-height:1.4}
+/* main */
+main{padding:26px clamp(16px,3vw,40px) 70px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top h1{font-size:clamp(21px,3vw,28px);font-weight:800;color:var(--forest)}
+.top p{color:var(--muted);font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:7px 16px;font-weight:700;font-size:13.5px;min-height:40px;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .1s}
+.btn:hover{background:var(--surface-2)}.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--forest);color:#fff;border-color:var(--forest)}
+.btn.pri:hover{background:#0f322c}
+:root[data-theme="dark"] .btn.pri,.btn.pri.dk{color:#0d1512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.pri{background:var(--green);border-color:var(--green);color:#06130f}}
+.btn.vio{background:var(--violet-bg);color:var(--violet);border-color:transparent}
+.btn.sm{min-height:32px;padding:2px 12px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:17px;height:17px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.chip.run{background:var(--ok-bg);color:var(--ok)}.chip.draft{background:var(--warn-bg);color:var(--warn)}.chip.end{background:var(--violet-bg);color:var(--violet)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 16px;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;gap:7px;align-items:center}
+.tabs button[aria-selected="true"]{color:var(--forest);font-weight:800;border-bottom-color:var(--green)}
+.tabs .n{background:var(--surface-2);border-radius:999px;font-size:11px;padding:0 8px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.card.sh{box-shadow:var(--shadow)}
+.card h3{font-size:16px;font-weight:800;margin-bottom:2px}
+.card .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+.cols-auto{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+/* campaign card */
+.cc{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.cc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.cc .img{height:120px;position:relative;background-size:cover;background-position:center}
+.cc .img .chip{position:absolute;top:10px;right:10px;backdrop-filter:blur(6px)}
+.cc .bd{padding:14px 16px 6px;flex:1}
+.cc h4{font-size:16px;font-weight:800;line-height:1.6}
+.cc p{color:var(--muted);font-size:12.5px}
+.cc .nums{display:flex;gap:18px;padding:6px 16px 12px;font-size:12px;color:var(--muted)}
+.cc .nums b{display:block;font-size:19px;color:var(--ink);line-height:1.3;font-variant-numeric:tabular-nums}
+.cc .acts{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn.ico{width:40px;height:40px;min-height:0;padding:0;justify-content:center;border-radius:12px}.btn.ico svg{width:19px;height:19px}
+.btn.a-ed{background:var(--violet-bg);color:var(--violet);border-color:transparent}
+.btn.a-st{background:#dcf2ee;color:#0d6b5f;border-color:transparent}
+.btn.a-po{background:#fff0d4;color:#8a5200;border-color:transparent}
+.btn.a-lk{background:#dfeeff;color:#1d5fa8;border-color:transparent}
+.btn.a-en{background:#fbe3e1;color:#a12d2d;border-color:transparent;margin-inline-start:auto}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.a-st{background:#12332e;color:#7fe0cf}:root:not([data-theme="light"]) .btn.a-po{background:#3a2c10;color:#f2c06b}:root:not([data-theme="light"]) .btn.a-lk{background:#13283f;color:#8fc4ff}:root:not([data-theme="light"]) .btn.a-en{background:#3a1816;color:#f1a7a1}}
+:root[data-theme="dark"] .btn.a-st{background:#12332e;color:#7fe0cf}:root[data-theme="dark"] .btn.a-po{background:#3a2c10;color:#f2c06b}:root[data-theme="dark"] .btn.a-lk{background:#13283f;color:#8fc4ff}:root[data-theme="dark"] .btn.a-en{background:#3a1816;color:#f1a7a1}
+.cc.new{border-style:dashed;align-items:center;justify-content:center;min-height:300px;color:var(--muted);gap:8px;background:transparent;cursor:pointer;text-align:center}
+.cc.new:hover{border-color:var(--green);color:var(--forest)}
+.plus{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-size:26px;font-weight:800}
+/* kpis */
+.kpi{padding:14px 16px}
+.kpi small{color:var(--muted);font-size:12px}
+.kpi b{display:block;font-size:28px;font-weight:800;color:var(--forest);line-height:1.4;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--ok)}
+/* editor */
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start}
+@media(max-width:1150px){.editor{grid-template-columns:1fr}}
+.pv{position:sticky;top:16px;display:grid;gap:10px;justify-items:center}
+@media(max-width:1150px){.pv{position:static}}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:6px}
+.crumb button{border:0;background:none;color:var(--violet);font-weight:700;padding:0}
+.savebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:12.5px;color:var(--ok);display:flex;gap:6px;align-items:center}
+.f{display:grid;gap:5px;margin-bottom:14px;min-width:0}
+.f>label,.lbl{font-weight:700;font-size:13px}
+.f small{color:var(--muted);font-size:12px}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:8px 12px;min-height:42px;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #14877926}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.cnt{font-size:11.5px;color:var(--muted);text-align:left}
+.cnt.over{color:var(--bad);font-weight:700}
+.sw-row{display:flex;gap:10px;flex-wrap:wrap}
+.toggle{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;background:var(--surface)}
+.toggle b{font-size:13.5px;display:block}.toggle small{color:var(--muted);font-size:12px}
+.sw{position:relative;width:44px;height:26px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0003}
+.sw input:checked+i{background:var(--green)}
+.sw input:checked+i::after{right:21px}
+.sw input:focus-visible+i{outline:3px solid var(--green);outline-offset:2px}
+.upl{border:1.5px dashed var(--line);border-radius:12px;display:flex;gap:12px;align-items:center;padding:10px;background:var(--surface-2)}
+.upl .th{width:64px;height:64px;border-radius:10px;background-size:cover;background-position:center;flex:none;border:1px solid var(--line)}
+.upl input[type=file]{display:none}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.presets button{width:44px;height:30px;border-radius:8px;border:2px solid transparent;padding:0}
+.presets button[aria-pressed="true"]{border-color:var(--ink)}
+.qb{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:var(--surface)}
+.qb>header{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--surface-2);cursor:pointer;border:0;width:100%;text-align:right}
+.qb>header .num{width:26px;height:26px;border-radius:8px;background:var(--forest);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+:root[data-theme="dark"] .qb .num{color:#0d1512}
+.qb>header b{flex:1;font-size:13.5px}
+.qb .body{padding:14px 14px 4px}
+.opt{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.3fr) 34px;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:560px){.opt{grid-template-columns:50px 1fr 34px}.opt .o3{grid-column:1/-1;order:5}}
+.ib{border:1px solid var(--line);background:var(--surface);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;padding:0;color:var(--muted)}
+.ib:hover{color:var(--ink);background:var(--surface-2)}
+.ib svg{width:17px;height:17px}
+.ib.del:hover{color:var(--bad)}
+.cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.cardbox{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
+.artbox{display:block;aspect-ratio:3/4;border-radius:12px;background-size:cover;background-position:center;border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:outline-color .15s}
+.artbox:hover,.artbox.over{outline:3px solid var(--green);outline-offset:2px}
+.artbox .art-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;background:#0000002e;text-shadow:0 1px 4px #0008}
+.art-ic svg{width:34px;height:34px}.art-in small{font-size:11.5px;opacity:.85}
+.artbox .art-name{position:absolute;inset:auto 0 0 0;padding:20px 10px 8px;background:linear-gradient(0deg,#000b,#0000);color:#fff;font-weight:800;font-size:14px;text-align:center}
+.cardbox{position:relative}.cdel{position:absolute;top:10px;left:10px;z-index:2;background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.cardbox.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:280px;border:2px dashed var(--line);background:transparent;color:var(--muted);cursor:pointer;font-weight:700}
+.cardbox.add:hover{border-color:var(--green);color:var(--forest)}
+.cardbox.def{border-color:var(--green);box-shadow:0 0 0 2px #14877922}
+.colrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--surface);margin-bottom:8px}
+.colrow input[type=color]{width:38px;height:38px;border:0;border-radius:50%;padding:0;background:none;cursor:pointer;flex:none}
+.colrow input[type=text]{border:0;min-height:34px;background:none;padding:0 4px}
+.colrow input[type=text]:focus{box-shadow:none}
+.rng{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;margin-bottom:10px}
+.rng span{font-size:13px;font-weight:700}.rng output{font-size:12px;color:var(--muted);text-align:left;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--green)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 16px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--forest);color:#fff;font-weight:700}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0d1512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0d1512}}
+.check{display:grid;gap:8px}
+.check li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.check .dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800;margin-top:2px}
+.check .ok .dot{background:var(--ok-bg);color:var(--ok)}
+.check .no .dot{background:var(--bad-bg);color:var(--bad)}
+.check small{display:block;color:var(--muted)}
+.linkbox{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;background:var(--surface-2)}
+.linkbox span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ===== student preview (fixed art) ===== */
+.seg2{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap;justify-content:center}
+.seg2 button{border:0;background:none;border-radius:9px;padding:2px 12px;font-size:12.5px;color:var(--muted)}
+.seg2 button[aria-pressed="true"]{background:var(--forest);color:#fff;font-weight:700}
+:root[data-theme="dark"] .seg2 button[aria-pressed="true"]{color:#0d1512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg2 button[aria-pressed="true"]{color:#0d1512}}
+.phone{width:100%;max-width:300px;aspect-ratio:9/18;border-radius:34px;border:7px solid #1c2a22;background:var(--m-bg);color:var(--m-ink);position:relative;overflow:hidden;font-size:12px;line-height:1.7;direction:rtl;box-shadow:0 22px 50px #0a141040}
+.bgl{position:absolute;inset:0;background-size:cover;background-position:center}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,#0c1510 20%,#0c151000 70%)}
+.shade.dim{background:linear-gradient(0deg,#0c1510 30%,#0c1510d0 75%)}
+.mp{position:absolute;inset:0;padding:18px 16px;display:flex;flex-direction:column;overflow:hidden}
+.pill{align-self:flex-start;border:1px solid #dfff6988;color:var(--m-lime);border-radius:999px;padding:0 11px;font-size:11px;background:#dfff6912}
+.kick{font-size:10px;letter-spacing:.14em;color:var(--m-lime);direction:ltr;text-align:right;font-weight:700}
+.big{font-size:30px;font-weight:800;line-height:1.4;margin-block:2px 6px}
+.big em{font-style:normal;color:var(--acc,var(--m-lime));display:block}
+.ttl{font-size:17px;font-weight:800;line-height:1.6;margin-block:8px 4px}
+.hint{color:var(--m-muted);font-size:11px}
+.bl{background:var(--acc,var(--m-lime));color:#15200a;border-radius:11px;text-align:center;font-weight:800;padding:10px;font-size:13px}
+.bg2{border:1px solid var(--m-line);border-radius:11px;padding:8px 14px;font-size:12px;background:#ffffff0a}
+.cntr{text-align:center;border-top:1px solid #ffffff22;padding-top:8px;margin-top:12px}
+.cntr b{display:block;font-size:22px;color:var(--acc,var(--m-lime));line-height:1.3}
+.prog{display:flex;gap:4px;margin-top:8px}.prog i{flex:1;height:3px;border-radius:3px;background:#ffffff2e}.prog i.d{background:var(--acc,var(--m-lime))}
+.ch{display:flex;gap:10px;align-items:center;background:#19281ecd;border:1px solid var(--m-line);border-radius:11px;padding:8px 10px;margin-bottom:7px}
+.ch.on{border-color:var(--acc,var(--m-lime));background:#27401e99}
+.ch .e{width:32px;height:32px;border-radius:9px;background:#ffffff14;display:grid;place-items:center;font-size:16px;flex:none}
+.ch b{display:block;font-size:12.5px;line-height:1.5}.ch small{color:var(--m-muted);font-size:10.5px}
+.ctl{display:flex;justify-content:space-between;margin-top:auto;gap:8px}
+.cards3{display:flex;gap:8px;align-items:flex-end;justify-content:center;margin-block:8px}
+.cards3 div{border:1px solid var(--m-line);border-radius:9px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;font-size:9px;text-align:center;padding-bottom:3px;text-shadow:0 1px 3px #000}
+.cards3 .s{width:56px;height:76px}.cards3 .a{width:104px;height:142px;border:2px solid var(--acc,var(--m-lime));font-size:11px;font-weight:700}
+.sws{display:flex;gap:9px;justify-content:center;margin-block:6px}
+.sws i{width:22px;height:22px;border-radius:50%;border:2px solid #ffffff55;display:block}
+.sws i.on{outline:2px solid #fff;outline-offset:2px}
+.ta{border:1px solid var(--m-line);background:#0d1a12;border-radius:10px;padding:8px 10px;font-size:11.5px}
+.glass{display:flex;gap:6px;justify-content:center;margin-top:auto}
+.glass div{border:1px solid var(--m-line);background:#ffffff14;border-radius:10px;padding:5px 9px;font-size:10px}
+.glass div.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
+/* poster */
+.poster{position:relative;aspect-ratio:3/4;overflow:hidden;background-size:cover;background-position:center;color:#fff;border:1px solid #ffffff55;border-radius:4px}
+.poster .ov{position:absolute;inset:0}
+.poster .num{position:absolute;top:4%;right:6%;font-size:15cqw;font-weight:800;line-height:1;opacity:.95}
+.poster .lab{position:absolute;top:5%;left:6%;font-size:3.6cqw;opacity:.9;border:1px solid currentColor;border-radius:99px;padding:0 3cqw}
+.poster .tx{position:absolute;inset-inline:7%;font-weight:800;line-height:1.55}
+.poster .ft{position:absolute;inset:auto 7% 4% 7%;display:flex;justify-content:space-between;border-top:1px solid #ffffff55;padding-top:2cqw;font-size:3.4cqw;color:#e9f0e6}
+.pcont{container-type:inline-size}
+.pbig .poster{border-radius:6px}
+/* stats */
+.funnel{display:grid;gap:10px}
+.fr{display:grid;grid-template-columns:120px minmax(0,1fr) 90px;gap:12px;align-items:center;font-size:13px}
+.fr .bar{height:26px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.fr .bar i{display:block;height:100%;background:linear-gradient(270deg,var(--green),var(--forest));border-radius:8px}
+.fr b{font-variant-numeric:tabular-nums;text-align:left}
+@media(max-width:560px){.fr{grid-template-columns:90px 1fr 70px}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.tw table{min-width:560px}
+tr:last-child td{border-bottom:0}
+details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 16px}
+summary{padding:12px 0;font-weight:800;cursor:pointer}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;min-width:0}
+.pcard .pcont{border-radius:6px;overflow:hidden;cursor:pointer}
+.pcard .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pcard .url{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.pubpage{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:16px;overflow:auto}
+.pubpage.on{display:grid}
+.pub-wrap{display:grid;gap:12px;justify-items:center;max-width:420px;width:100%}
+.pub-top{display:flex;justify-content:space-between;width:100%;color:#fff;align-items:center}
+.pub-top .ib{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.urlbar{direction:ltr;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-family:var(--mono);font-size:12px;color:var(--muted);width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pubphone{background:var(--m-bg);color:var(--m-ink);border-radius:26px;padding:20px 16px 16px;width:100%;display:grid;gap:12px;direction:rtl;border:6px solid #1c2a22;justify-items:center}
+.pubphone .by{font-size:12px;color:var(--m-muted);text-align:center}.pubphone .by b{color:var(--m-lime);font-size:14px;display:block}
+.pubphone .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pubphone .btns div{border:1px solid var(--m-line);background:#ffffff14;border-radius:11px;padding:6px 14px;font-size:12px}
+.pubphone .btns div.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
+.pubphone .cta{background:var(--m-lime);color:#15200a;border-radius:12px;padding:10px;text-align:center;font-weight:800;width:100%;font-size:13px}
+.flow{background:#0b1210f2}
+.fl-wrap{display:grid;grid-template-columns:230px auto;gap:26px;align-items:center;justify-content:center;width:100%;max-width:700px}
+@media(max-width:700px){.fl-wrap{grid-template-columns:1fr;justify-items:center}.fl-steps{display:none}}
+.fl-steps{background:var(--surface);border-radius:16px;padding:14px;display:grid;gap:4px;align-self:center}
+.fl-steps h4{font-size:13px;margin:0 0 6px}
+.fl-steps button{display:flex;gap:9px;align-items:center;border:0;background:none;padding:6px 8px;border-radius:9px;text-align:right;color:var(--muted);font-size:13px}
+.fl-steps button.on{background:var(--forest);color:#fff;font-weight:700}
+:root[data-theme="dark"] .fl-steps button.on{color:#0d1512}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fl-steps button.on{color:#0d1512}}
+.fl-steps button i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
+.fl-steps small{color:var(--muted);font-size:11.5px;line-height:1.7;margin-top:6px;display:block}
+.fl-phone{width:min(340px,calc((100vh - 70px)/2));min-width:260px}
+.fl-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:12px;margin-bottom:8px}
+.fl-banner button{border:1px solid #ffffff40;background:#ffffff1f;color:#fff;border-radius:9px;padding:2px 12px;font-size:12px}
+.phone .ch{width:100%;text-align:right;color:inherit;font:inherit;cursor:pointer}
+.phone .ch:hover{border-color:var(--acc,var(--m-lime))}
+.phone .bl,.phone .bg2{border:0;cursor:pointer;font:inherit;font-weight:800;color:#15200a}
+.phone .bg2{color:var(--m-ink);border:1px solid var(--m-line);font-weight:500}
+.phone .bl:disabled{opacity:.35;cursor:not-allowed}
+.phone .sg{width:100%;text-align:right;background:#19281ecd;border:1px solid var(--m-line);border-radius:11px;padding:9px 11px;margin-bottom:7px;font:inherit;font-size:12px;font-weight:700;color:var(--m-ink);cursor:pointer;line-height:1.8}
+.phone .sg:hover{border-color:var(--acc,var(--m-lime))}.phone .sg small{display:block;color:var(--acc,var(--m-lime));font-weight:400;font-size:10.5px}
+.phone textarea,.phone input[type=text]{background:#0d1a12;border:1px solid var(--m-line);color:var(--m-ink);border-radius:10px;padding:8px 10px;font-size:13px;min-height:0}
+.phone textarea{min-height:110px}
+.phone .lbl2{font-size:11px;color:var(--m-muted);margin-bottom:3px;display:block}
+.phone .cards3 button{border:1px solid var(--m-line);border-radius:9px;background-size:cover;background-position:center;display:flex;align-items:flex-end;justify-content:center;font-size:9.5px;color:#fff;padding:0 0 3px;text-shadow:0 1px 3px #000;font-family:inherit;cursor:pointer;transition:width .2s,height .2s}
+.phone .cards3 button.s{width:56px;height:76px}.phone .cards3 button.a{width:104px;height:142px;border:2px solid var(--acc,var(--m-lime));font-size:11px;font-weight:700}
+.phone .sws button{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff55;padding:0;cursor:pointer}
+.phone .sws button.on{outline:2px solid #fff;outline-offset:2px}
+.phone .sws{display:flex;gap:9px;justify-content:center;margin-block:6px}
+.phone .glass button{border:1px solid var(--m-line);background:#ffffff14;border-radius:10px;padding:6px 11px;font:inherit;font-size:11px;color:var(--m-ink);cursor:pointer}
+.phone .glass button.p{background:#dfff6926;border-color:#dfff6988;color:var(--m-lime)}
+.fl-x{position:absolute;top:14px;left:14px;width:28px;height:28px;border:1px solid var(--m-line);border-radius:9px;background:#ffffff14;color:#fff;z-index:3;cursor:pointer}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,30px);background:var(--forest);color:#fff;padding:9px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+:root[data-theme="dark"] .toast{color:#0d1512}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modalbg{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:70;padding:16px}
+.modalbg.on{display:grid}
+.modal{background:var(--surface);border-radius:18px;padding:22px;max-width:420px;width:100%}
+.mini{display:none}
+/* small screens */
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ .side{position:static;height:auto;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line)}
+ .brand{border:0;padding:0;margin:0}.brand small,.who{display:none}
+ .nav{display:flex;gap:4px}.nav button{width:auto;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+ <aside class="side">
+  <div class="brand"><div class="logo">✦</div><div><b>پوسترساز</b><small>پنل مدیریت پویش‌ها</small></div></div>
+  <nav class="nav" id="nav" aria-label="بخش‌های پنل"></nav>
+  <div class="who"><div class="av">م</div><div><b style="font-size:13px">مدیر مرکزی</b><small>دسترسی کامل</small></div></div>
+ </aside>
+ <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="pubpage flow" id="flow"><div class="fl-wrap" id="flc"></div></div>
+<div class="pubpage" id="pub"><div class="pub-wrap" id="pubc"></div></div>
+<div class="modalbg" id="modal"><div class="modal" role="dialog" aria-modal="true" id="modalc"></div></div>
+
+<script>
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.3 2.4 3.6 5.2"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+ img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>',
+ copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+ rocket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1-2 4-2 6 2 0 5-.5 6-2M14 4c4 0 6 2 6 6-2 4-5 7-9 8l-5-5c1-4 4-7 8-9ZM15 9h.01"/></svg>'
+};
+const GRAD=[
+ 'linear-gradient(160deg,#4c7a46,#14231a 75%)','linear-gradient(160deg,#2f5f8f,#101b2e 75%)','linear-gradient(160deg,#8a4a3a,#241210 75%)',
+ 'linear-gradient(160deg,#7a6a2c,#1f1b0c 75%)','linear-gradient(160deg,#5b4a9a,#15112b 75%)','linear-gradient(160deg,#2c7a70,#0c1f1c 75%)'];
+const bgOf=(img,g)=>img?`url('${img}')`:GRAD[g%GRAD.length];
+
+/* ---------- data ---------- */
+const mkCards=()=>[
+ {name:'ادامه دادن',img:'',g:0},{name:'رؤیاهای بزرگ',img:'',g:1},{name:'برای دیگران',img:'',g:3}];
+const mkColors=()=>[['#dfff69','لیمویی'],['#ffb458','نارنجی'],['#ff6a5f','قرمز'],['#7fd0ff','آبی'],['#c8a8ff','بنفش']];
+const mkQs=()=>[
+ {title:'کدام جمله به دلت نزدیک‌تره؟',hint:'جواب تو به ما کمک می‌کند جمله‌های مناسب پیشنهاد بدهیم.',opts:[
+  {e:'🔥',l:'تسلیم نشدن',s:'وقتی سخته، ادامه می‌دم'},{e:'✨',l:'داشتن رؤیای بزرگ',s:'به چیزی فراتر فکر می‌کنم'},
+  {e:'🤝',l:'با هم بهتر شدن',s:'موفقیت کنار دوست‌ها قشنگ‌تره'},{e:'⚡',l:'جرئت شروع کردن',s:'می‌خوام اولین قدم رو بردارم'}]},
+ {title:'الان بیشتر به چی نیاز داری؟',hint:'یکی را انتخاب کن.',opts:[
+  {e:'💪',l:'انرژی',s:'یک هل کوچک'},{e:'🎯',l:'تمرکز',s:'مسیرم روشن‌تر شود'},{e:'🌱',l:'شروع تازه',s:'از امروز'}]}];
+const mkSug=()=>['من برای پیشرفتم تلاش می‌کنم؛ تسلیم نشو!','برای من یعنی ادامه دادن در روزهای سخت.','تسلیم نشو یعنی هر روز یک قدم جلوتر.','مسیرم آسون نیست، اما می‌کوشم.'];
+const base=(o)=>Object.assign({
+ status:'draft',type:'مناسبتی',audience:'دانش‌آموزان پایه‌های هفتم تا نهم',start:'۱۴۰۵/۰۹/۱۵',end:'۱۴۰۵/۱۰/۱۵',
+ kicker:'YOUR STORY · YOUR POSTER',headline:'پوستر خودت را\nبساز.',intro:'در چند دقیقه یک جمله، یک طرح و پوستر آماده.',btn:'شروع کنیم',
+ counter:true,counterLabel:'پوستر ساخته‌شده در این پویش',bg:'',bgG:0,
+ guided:true,qs:mkQs(),sug:mkSug(),cards:mkCards(),defCard:0,colors:mkColors(),
+ pt:{sample:'من برای پیشرفتم تلاش می‌کنم؛ تسلیم نشو!',name:'یک رؤیاباف',label:'داستان تو، تصویر تو',num:'۰۷',showNum:true,size:100,pos:'bottom',dark:62,ratio:'۷۵۰×۱۰۰۰'},
+ stats:{part:0,posters:0,dl:0,days:[0,0,0,0,0,0,0]}
+},o);
+let C=[
+ base({id:'c1',title:'داستان تو، تصویر تو',status:'run',description:'از رؤیاهای بزرگت بگو؛ یک جمله مخصوص خودت بنویس و پوستر بساز.',bgG:0,stats:{part:962,posters:1248,dl:1039,days:[96,142,118,214,260,230,188]}}),
+ base({id:'c2',title:'با هم قوی‌تریم',status:'run',description:'پوستر تیم خودت را بساز و برای دوستانت بفرست.',type:'ورزشی',bgG:1,headline:'با هم\nقوی‌تریم.',kicker:'STRONGER TOGETHER',
+  pt:{sample:'تا آخرش کنار تیمم هستم!',name:'هوادار آبی',label:'با هم قوی‌تریم',num:'۱۰',showNum:true,size:100,pos:'middle',dark:55,ratio:'۷۵۰×۱۰۰۰'},stats:{part:270,posters:312,dl:240,days:[20,30,25,52,60,48,40]}}),
+ base({id:'c3',title:'روز معلم',status:'draft',description:'برای معلمت یک پوستر تشکر بساز.',type:'مناسبتی',bgG:3,headline:'برای معلمم\nمی‌نویسم.',kicker:'THANK YOU, TEACHER',counter:false,guided:false,
+  pt:{sample:'ممنون که چراغ راهم بودید.',name:'',label:'روز معلم',num:'',showNum:false,size:110,pos:'bottom',dark:60,ratio:'۷۵۰×۱۰۰۰'}}),
+ base({id:'c4',title:'هفتهٔ کتاب',status:'end',description:'جملهٔ محبوبت از یک کتاب را پوستر کن.',bgG:4,headline:'یک کتاب،\nیک جمله.',kicker:'BOOK WEEK',stats:{part:488,posters:530,dl:402,days:[10,22,0,0,0,0,0]}})
+];
+const S={view:'campaigns',tab:'run',et:'base',cur:null,pv:'intro',openQ:0};
+const cur=()=>C.find(c=>c.id===S.cur);
+const stLabel={draft:'پیش‌نویس',run:'در حال اجرا',end:'پایان‌یافته'};
+const stCls={draft:'draft',run:'run',end:'end'};
+const link=c=>'poster.example/c/'+c.id;
+
+/* ---------- shell ---------- */
+function renderNav(){
+ const items=[['campaigns','پویش‌ها',IC.grid],['posters','پوسترهای ساخته‌شده',IC.img],['stats','آمار',IC.chart],['users','کاربران و دسترسی',IC.users]];
+ $('#nav').innerHTML=items.map(([k,l,i])=>`<button data-go="${k}" ${(S.view===k||(S.view==='editor'&&k==='campaigns'))?'aria-current="page"':''}>${i}<span>${l}</span></button>`).join('');
+}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+function render(){renderNav();({campaigns:vCampaigns,editor:vEditor,posters:vPosters,stats:vStats,users:vUsers})[S.view]()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- campaigns list ---------- */
+function vCampaigns(){
+ const q=(S.q||'').trim();
+ const cnt=k=>C.filter(c=>c.status===k).length;
+ const list=C.filter(c=>c.status===S.tab&&(!q||c.title.includes(q)));
+ const tot=C.reduce((a,c)=>a+c.stats.posters,0),part=C.reduce((a,c)=>a+c.stats.part,0),dl=C.reduce((a,c)=>a+c.stats.dl,0);
+ $('#main').innerHTML=`
+ <div class="top"><div><h1>پویش‌ها</h1><p>برای هر مناسبت یک پویش بساز، منتشر کن و آمارش را ببین.</p></div>
+  <div class="row"><input type="text" id="q" placeholder="جست‌وجو در پویش‌ها" aria-label="جست‌وجو" value="${esc(S.q||'')}" style="width:220px"><button class="btn pri" data-act="new">${IC.plus}پویش جدید</button></div></div>
+ <div class="grid kpis" style="margin-bottom:20px">
+  <div class="card kpi"><small>پویش در حال اجرا</small><b>${fa(cnt('run'))}</b></div>
+  <div class="card kpi"><small>پوستر ساخته‌شده</small><b>${fa(tot)}</b></div>
+  <div class="card kpi"><small>شرکت‌کنندهٔ یکتا</small><b>${fa(part)}</b></div>
+  <div class="card kpi"><small>دانلود</small><b>${fa(dl)}</b><span>${fa(Math.round(dl/tot*100))}٪ از پوسترها</span></div>
+ </div>
+ <div class="tabs" role="tablist">${[['draft','پیش‌نویس'],['run','در حال اجرا'],['end','پایان‌یافته']].map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}<span class="n">${fa(cnt(k))}</span></button>`).join('')}</div>
+ <div class="grid cols-auto">${list.map(cardHTML).join('')}
+  <div class="card cc new" data-act="new" role="button" tabindex="0"><div class="plus">+</div><b>افزودن پویش از قالب آماده</b><p style="font-size:12.5px">سه کارت و پنج رنگ از قبل آماده است</p></div></div>
+ ${list.length?'':`<p style="color:var(--muted);margin-top:14px">پویشی با این وضعیت پیدا نشد.</p>`}`;
+}
+function cardHTML(c){
+ return `<article class="card cc sh"><div class="img" style="background-image:${bgOf(c.bg,c.bgG)}"><span class="chip ${stCls[c.status]}"><i></i>${stLabel[c.status]}</span></div>
+ <div class="bd"><h4>${esc(c.title)}</h4><p>${esc(c.type)} · ${esc(c.audience)}</p></div>
+ <div class="nums"><div><b>${fa(c.stats.posters)}</b>پوستر</div><div><b>${fa(c.stats.part)}</b>شرکت‌کننده</div><div><b>${fa(c.stats.dl)}</b>دانلود</div></div>
+ <div class="acts"><button class="btn ico a-ed" data-edit="${c.id}" title="ویرایش" aria-label="ویرایش">${IC.edit}</button><button class="btn ico a-st" data-stat="${c.id}" title="آمار" aria-label="آمار">${IC.chart}</button><button class="btn ico a-po" data-posters="${c.id}" title="پوسترهای ساخته شده" aria-label="پوسترهای ساخته شده">${IC.img}</button>
+ ${c.status==='run'?`<button class="btn ico a-lk" data-copy="${c.id}" title="کپی لینک پویش" aria-label="کپی لینک پویش">${IC.link}</button><button class="btn ico a-en" data-end="${c.id}" title="پایان پویش" aria-label="پایان پویش">${IC.stop}</button>`:''}</div></article>`;
+}
+
+/* ---------- editor ---------- */
+const ETABS=[['base','اطلاعات پایه'],['intro','صفحهٔ شروع'],['qs','سؤال‌ها و جمله‌ها'],['cards','کارت‌ها و رنگ‌ها'],['poster','طراحی پوستر'],['pub','انتشار']];
+const PVMAP={base:'intro',intro:'intro',qs:'q',cards:'design',poster:'poster',pub:'intro'};
+function vEditor(){
+ const c=cur();
+ $('#main').innerHTML=`
+ <div class="crumb"><button data-go="campaigns">پویش‌ها</button><span>/</span><span>${c.title?esc(c.title):'پویش جدید'}</span></div>
+ <div class="top"><div><h1 id="eh">${esc(c.title||'پویش جدید')}</h1><span class="chip ${stCls[c.status]}"><i></i>${stLabel[c.status]}</span></div>
+  <div class="savebar"><span class="status" id="saved">● ذخیره در پیش‌نویس</span><button class="btn" data-act="flow">${IC.rocket}پیش‌نمایش تعاملی</button><button class="btn pri" data-et="pub">${c.status==='run'?'انتشار تغییرات':'انتشار پویش'}</button></div></div>
+ <div class="tabs" role="tablist" id="etabs">${ETABS.map(([k,l],i)=>`<button role="tab" data-et="${k}" aria-selected="${S.et===k}">${fa(i+1)}. ${l}</button>`).join('')}</div>
+ <div class="editor"><div id="form"></div><aside class="pv" id="pv"></aside></div>`;
+ renderForm();renderPV();
+}
+function setTab(k){S.et=k;S.pv=PVMAP[k];$('#etabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.et===k));renderForm();renderPV()}
+function F(label,path,val,opt={}){
+ const id='f_'+path.replace(/\W/g,'_');
+ const max=opt.max?`<div class="cnt" data-cnt="${path}">${fa(String(val||'').length)} / ${fa(opt.max)}</div>`:'';
+ const el=opt.area?`<textarea id="${id}" data-b="${path}" ${opt.max?`maxlength="${opt.max}"`:''} rows="${opt.rows||3}">${esc(val)}</textarea>`:`<input type="text" id="${id}" data-b="${path}" value="${esc(val)}" ${opt.max?`maxlength="${opt.max}"`:''} ${opt.ph?`placeholder="${esc(opt.ph)}"`:''}>`;
+ return `<div class="f"><label for="${id}">${label}</label>${el}${max}${opt.hint?`<small>${opt.hint}</small>`:''}</div>`;
+}
+function T(label,path,val,hint){const id='t_'+path.replace(/\W/g,'_');return `<div class="toggle"><div><b>${label}</b>${hint?`<small>${hint}</small>`:''}</div><label class="sw"><input type="checkbox" id="${id}" data-b="${path}" ${val?'checked':''} aria-label="${label}"><i></i></label></div>`}
+function upl(label,path,img,g,gpath){
+ const id='u_'+path.replace(/\W/g,'_');
+ return `<div class="f"><span class="lbl">${label}</span><div class="upl"><div class="th" style="background-image:${bgOf(img,g)}"></div>
+ <div><label class="btn sm" for="${id}" style="cursor:pointer">${IC.img}انتخاب تصویر</label><input type="file" accept="image/*" id="${id}" data-file="${path}">
+ ${img?`<button class="btn sm" data-clr="${path}" style="margin-inline-start:6px">حذف</button>`:''}<div style="font-size:11.5px;color:var(--muted);margin-top:4px">JPG یا PNG، حداکثر ۲ مگابایت. بهتر است عمودی باشد.</div></div></div>
+ ${gpath?`<div class="presets" role="group" aria-label="پس‌زمینهٔ آماده">${GRAD.map((x,i)=>`<button style="background:${x}" data-g="${gpath}:${i}" aria-pressed="${!img&&g===i}" aria-label="پس‌زمینهٔ ${fa(i+1)}"></button>`).join('')}</div>`:''}</div>`;
+}
+function renderForm(){
+ const c=cur(),el=$('#form');const t=S.et;let h='';
+ if(t==='base') h=`<div class="card"><h3>اطلاعات پایه</h3><p class="sub">نام و مخاطب پویش. این‌ها فقط در پنل دیده می‌شوند.</p>
+  ${F('عنوان پویش','title',c.title,{max:60,ph:'مثلاً روز معلم'})}
+  ${F('توضیح کوتاه','description',c.description,{area:1,max:160})}
+  <div class="two"><div class="f"><label for="ty">نوع پویش</label><select id="ty" data-b="type">${['مناسبتی','ورزشی','فرهنگی','علمی'].map(x=>`<option ${c.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  ${F('جامعهٔ هدف','audience',c.audience,{max:80})}</div>
+  <div class="two">${F('شروع','start',c.start,{hint:'تاریخ شمسی'})}${F('پایان','end',c.end,{hint:'بعد از این تاریخ، لینک «فعال نیست» را نشان می‌دهد'})}</div></div>`;
+ if(t==='intro') h=`<div class="card"><h3>صفحهٔ شروع</h3><p class="sub">اولین چیزی که دانش‌آموز می‌بیند. تغییرها فوراً در پیش‌نمایش دیده می‌شوند.</p>
+  ${upl('تصویر پس‌زمینه','bg',c.bg,c.bgG,'bgG')}
+  ${F('عنوان (سطر دوم رنگی می‌شود)','headline',c.headline,{area:1,rows:2,max:50,hint:'برای سطر دوم، Enter بزنید.'})}
+  ${F('نوشتهٔ کوچک بالای عنوان','kicker',c.kicker,{max:40,hint:'اختیاری. خالی بگذارید تا حذف شود.'})}
+  ${F('معرفی کوتاه','intro',c.intro,{area:1,rows:2,max:100})}
+  ${F('متن دکمه','btn',c.btn,{max:24})}
+  ${T('نمایش شمارندهٔ پوستر','counter',c.counter,'عددش از آمار مرکزی خوانده می‌شود')}
+  ${c.counter?F('عنوان شمارنده','counterLabel',c.counterLabel,{max:40}):''}</div>`;
+ if(t==='qs'){
+  h=`<div class="card"><h3>سؤال‌ها</h3><p class="sub">به دانش‌آموزی که ایده ندارد کمک می‌کند. هر سؤال ۲ تا ۴ گزینه دارد.</p>
+  ${T('مسیر پرسش فعال باشد','guided',c.guided,'اگر خاموش باشد، دانش‌آموز مستقیم به نوشتن جمله می‌رود')}
+  <div ${c.guided?'':'style="opacity:.45;pointer-events:none"'}>
+  ${c.qs.map((q,i)=>`<div class="qb"><header data-oq="${i}" aria-expanded="${S.openQ===i}"><span class="num">${fa(i+1)}</span><b>${esc(q.title||'سؤال بدون عنوان')}</b>
+   <button class="ib" data-qm="${i}:-1" aria-label="بالا">${IC.up}</button><button class="ib" data-qm="${i}:1" aria-label="پایین">${IC.down}</button><button class="ib del" data-qd="${i}" aria-label="حذف سؤال">${IC.trash}</button></header>
+   ${S.openQ===i?`<div class="body">${F('متن سؤال',`qs.${i}.title`,q.title,{max:80})}${F('راهنما',`qs.${i}.hint`,q.hint,{max:100})}
+   <span class="lbl">گزینه‌ها</span><div style="height:6px"></div>
+   ${q.opts.map((o,j)=>`<div class="opt"><input type="text" data-b="qs.${i}.opts.${j}.e" value="${esc(o.e)}" aria-label="ایموجی" maxlength="4" style="text-align:center"><input type="text" data-b="qs.${i}.opts.${j}.l" value="${esc(o.l)}" aria-label="عنوان گزینه" maxlength="30"><input class="o3" type="text" data-b="qs.${i}.opts.${j}.s" value="${esc(o.s)}" aria-label="توضیح گزینه" maxlength="40"><button class="ib del" data-od="${i}:${j}" aria-label="حذف گزینه">${IC.trash}</button></div>`).join('')}
+   ${q.opts.length<4?`<button class="btn sm" data-oa="${i}" style="margin-bottom:14px">${IC.plus}افزودن گزینه</button>`:''}</div>`:''}</div>`).join('')}
+  <button class="btn" data-qa>${IC.plus}افزودن سؤال</button></div></div>
+  <div class="card" style="margin-top:14px"><h3>جمله‌های پیشنهادی</h3><p class="sub">چهار جمله که بعد از سؤال‌ها نشان داده می‌شود. هر جمله تا ۱۴۰ نویسه.</p>
+  ${c.sug.map((s,i)=>F(`جملهٔ ${fa(i+1)}`,`sug.${i}`,s,{area:1,rows:2,max:140})).join('')}</div>`;
+ }
+ if(t==='cards') h=`<div class="card"><h3>کارت‌ها</h3><p class="sub">حداقل سه کارت. کارت پیش‌فرض اول بزرگ دیده می‌شود.</p>
+  <div class="cardrow">${c.cards.map((k,i)=>`<div class="cardbox ${c.defCard===i?'def':''}"><button class="ib del cdel" data-cdel="${i}" title="حذف کارت" aria-label="حذف کارت ${fa(i+1)}">${IC.trash}</button>
+   <div class="f"><span class="lbl">تصویر کارت ${fa(i+1)}</span>
+   <label class="artbox" for="ci_${i}" style="background-image:${bgOf(k.img,k.g)}" data-drop="cards.${i}.img"><span class="art-in">${k.img?'':`<span class="art-ic">${IC.img}</span><b>انتخاب تصویر</b><small>یا اینجا رها کن</small>`}</span><span class="art-name">${esc(k.name)}</span></label>
+   <input type="file" accept="image/*" id="ci_${i}" data-file="cards.${i}.img" style="display:none">
+   ${k.img?`<button class="btn sm" data-clr="cards.${i}.img" style="justify-self:start">حذف تصویر و برگشت به رنگ</button>`:`<div class="presets" role="group" aria-label="پس‌زمینهٔ آماده">${GRAD.map((x,j)=>`<button style="background:${x}" data-g="cards.${i}.g:${j}" aria-pressed="${k.g===j}" aria-label="پس‌زمینهٔ ${fa(j+1)}"></button>`).join('')}</div>`}</div>
+   ${F('نام کارت',`cards.${i}.name`,k.name,{max:24})}
+   <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="radio" name="def" ${c.defCard===i?'checked':''} data-def="${i}"> کارت پیش‌فرض</label></div>`).join('')}
+  <button class="cardbox add" data-cadd aria-label="افزودن کارت تازه"><span class="plus">+</span><b>کارت تازه</b></button></div></div>
+  <div class="card" style="margin-top:14px"><h3>پنج رنگ پوستر</h3><p class="sub">دانش‌آموز یکی را انتخاب می‌کند. رنگ روی خط، شماره و دکمه‌ها می‌نشیند.</p>
+  ${c.colors.map((k,i)=>`<div class="colrow"><input type="color" data-b="colors.${i}.0" value="${k[0]}" aria-label="رنگ ${fa(i+1)}"><input type="text" data-b="colors.${i}.1" value="${esc(k[1])}" aria-label="نام رنگ" maxlength="16"><span class="ltr" style="color:var(--muted)">${k[0]}</span></div>`).join('')}</div>`;
+ if(t==='poster'){const p=c.pt;h=`<div class="card"><h3>طراحی پوستر</h3><p class="sub">همان چیزی که دانش‌آموز می‌گیرد. نمونهٔ جمله را عوض کن تا خوانایی را ببینی.</p>
+  <div class="pcont pbig" style="max-width:330px;margin:0 auto 18px" id="pbig"></div>
+  ${F('جملهٔ نمونه (برای آزمایش)','pt.sample',p.sample,{area:1,rows:2,max:140,hint:'جملهٔ ۱۴۰ نویسه‌ای را هم امتحان کن.'})}
+  <div class="two">${F('نام نمونه','pt.name',p.name,{max:30})}${F('برچسب پویش روی پوستر','pt.label',p.label,{max:30})}</div>
+  ${T('شمارهٔ بزرگ تزئینی','pt.showNum',p.showNum)}
+  ${p.showNum?F('شماره یا عدد','pt.num',p.num,{max:4}):''}
+  <div class="f"><span class="lbl">جای جمله</span><div class="seg" role="group">${[['top','بالا'],['middle','وسط'],['bottom','پایین']].map(([k,l])=>`<button data-pos="${k}" aria-pressed="${p.pos===k}">${l}</button>`).join('')}</div></div>
+  <div class="rng"><span>اندازهٔ متن</span><input type="range" min="70" max="140" step="5" value="${p.size}" data-b="pt.size" aria-label="اندازهٔ متن"><output id="o_size">${fa(p.size)}٪</output></div>
+  <div class="rng"><span>تیرگی زمینه</span><input type="range" min="20" max="90" step="2" value="${p.dark}" data-b="pt.dark" aria-label="تیرگی"><output id="o_dark">${fa(p.dark)}٪</output></div>
+  <div class="f"><span class="lbl">اندازهٔ خروجی</span><div class="seg" role="group">${[['۷۵۰×۱۰۰۰','معمولی'],['۱۵۰۰×۲۰۰۰','چاپ (۲×)']].map(([k,l])=>`<button data-ratio="${k}" aria-pressed="${p.ratio===k}">${l} <span class="ltr">${k.replace('×','x')}</span></button>`).join('')}</div></div>
+  ${T('لینک اختصاصی برای هر پوستر','pt.linkOn',p.linkOn!==false,'دانش‌آموز بعد از ساخت، یک لینک برای دیدن پوستر می‌گیرد')}
+  ${p.linkOn!==false?T('نمایش نام روی صفحهٔ لینک','pt.linkName',p.linkName!==false)+T('پوستر قبل از دیده‌شدن، تأیید شود','pt.approval',!!p.approval,'پوستر تا تأیید مدیر در صفحهٔ لینک دیده نمی‌شود'):''}
+  <div class="f"><span class="lbl">برچسب دکمه‌های خروجی</span><div class="two" style="grid-template-columns:repeat(3,1fr)"><input type="text" value="دانلود" aria-label="دانلود"><input type="text" value="اشتراک‌گذاری" aria-label="اشتراک"><input type="text" value="ویرایش" aria-label="ویرایش"></div></div></div>`}
+ if(t==='pub'){
+  const ck=checks(c);const ok=ck.every(x=>x.ok);
+  h=`<div class="card"><h3>بررسی پیش از انتشار</h3><p class="sub">همهٔ موارد باید سبز باشند.</p><ul class="check" style="padding:0;margin:0">${ck.map(x=>`<li class="${x.ok?'ok':'no'}"><span class="dot">${x.ok?'✓':'!'}</span><div><b>${x.t}</b><small>${x.ok?x.good:x.bad}</small></div></li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:14px"><h3>لینک عمومی</h3><p class="sub">${c.status==='run'?'این لینک فعال است.':'بعد از انتشار فعال می‌شود. تا آن موقع فقط «پیش‌نمایش» کار می‌کند.'}</p>
+  <div class="linkbox"><span class="ltr">${link(c)}</span><button class="btn sm" data-copy="${c.id}">${IC.copy}کپی</button></div>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:8px">پیش‌نمایش مدیر در آمار ثبت نمی‌شود.</p>
+  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="publish" ${ok?'':'disabled'}>${IC.rocket}${c.status==='run'?'انتشار تغییرات':'انتشار پویش'}</button><button class="btn" data-act="draft">ذخیره به‌عنوان پیش‌نویس</button></div>${ok?'':'<p style="font-size:12.5px;color:var(--bad);margin-top:8px">تا همهٔ موارد بالا درست نشوند، انتشار فعال نمی‌شود.</p>'}</div>`;
+ }
+ el.innerHTML=h;if(t==='poster')renderPoster($('#pbig'),true);
+}
+function checks(c){
+ const q=c.guided?c.qs:[];
+ return [
+  {t:'عنوان پویش',ok:!!c.title.trim(),good:'تنظیم شده',bad:'عنوان خالی است'},
+  {t:'متن دکمهٔ شروع',ok:!!c.btn.trim(),good:'تنظیم شده',bad:'متن دکمه خالی است'},
+  {t:'حداقل سه کارت',ok:c.cards.length>=3&&c.cards.every(k=>k.name.trim()),good:`${fa(c.cards.length)} کارت با نام`,bad:'هر کارت نام لازم دارد'},
+  {t:'پنج رنگ',ok:c.colors.length===5,good:'پنج رنگ آماده است',bad:'تعداد رنگ‌ها پنج نیست'},
+  {t:'سؤال‌ها کامل باشند',ok:q.every(x=>x.title.trim()&&x.opts.length>=2&&x.opts.every(o=>o.l.trim())),good:c.guided?`${fa(q.length)} سؤال کامل`:'مسیر پرسش خاموش است',bad:'یک سؤال یا گزینه ناقص است'},
+  {t:'جمله‌های پیشنهادی ≤ ۱۴۰ نویسه',ok:!c.guided||c.sug.every(s=>s.trim()&&s.length<=140),good:'درست است',bad:'یک جمله خالی یا طولانی است'},
+  {t:'جملهٔ نمونهٔ پوستر',ok:!!c.pt.sample.trim(),good:'نمونه آماده است',bad:'جملهٔ نمونه خالی است'}];
+}
+/* ---------- preview ---------- */
+function renderPV(){
+ const c=cur(),el=$('#pv');if(!el)return;
+ const acc=c.colors[0][0];
+ const scr=[['intro','شروع'],['q','سؤال'],['design','طرح'],['poster','پوستر']];
+ el.innerHTML=`<div class="seg2" role="group" aria-label="صفحهٔ پیش‌نمایش">${scr.map(([k,l])=>`<button data-pv="${k}" aria-pressed="${S.pv===k}">${l}</button>`).join('')}</div>
+ <div class="phone" style="--acc:${S.acc||acc}">${pvBody(c)}</div><div style="font-size:12px;color:var(--muted)">پیش‌نمایش همان صفحهٔ دانش‌آموز است</div>`;
+ const pb=$('#pbig');if(pb)renderPoster(pb,true);
+}
+function pvBody(c){
+ const bg=`<div class="bgl" style="background:${bgOf(c.bg,c.bgG)};background-size:cover;background-position:center"></div>`;
+ const tag=`<span class="pill">✦ ${esc(c.title||'پویش')}</span>`;
+ if(S.pv==='intro'){
+  const [a,b]=String(c.headline).split('\n');
+  return `${bg}<div class="shade"></div><div class="mp"><div style="margin-top:auto"></div>${tag}
+  ${c.kicker?`<div class="kick" style="margin-top:12px">${esc(c.kicker)}</div>`:''}
+  <div class="big">${esc(a||'')}${b?`<em>${esc(b)}</em>`:''}</div><p class="hint" style="margin-bottom:12px">${esc(c.intro)}</p>
+  <div class="bl">${esc(c.btn)} ←</div>
+  ${c.counter?`<div class="cntr"><b>${c.stats.posters?fa(c.stats.posters):'اولین پوستر را تو بساز'}</b><span class="hint">${c.stats.posters?esc(c.counterLabel):''}</span></div>`:''}</div>`;
+ }
+ if(S.pv==='q'){
+  const q=c.guided?c.qs[Math.min(S.openQ,c.qs.length-1)]:null;
+  if(!q)return `${bg}<div class="shade dim"></div><div class="mp"><div class="ttl" style="margin-top:50px">مسیر پرسش خاموش است</div><p class="hint">دانش‌آموز مستقیم به نوشتن جمله می‌رود.</p></div>`;
+  return `${bg}<div class="shade dim"></div><div class="mp">${tag}<div class="prog">${c.qs.map((_,i)=>`<i class="${i<=S.openQ?'d':''}"></i>`).join('')}</div>
+  <div class="kick" style="margin-top:22px;direction:rtl;text-align:right">سؤال ${fa(S.openQ+1)} از ${fa(c.qs.length)}</div><div class="ttl">${esc(q.title)}</div><p class="hint" style="margin-bottom:10px">${esc(q.hint)}</p>
+  ${q.opts.map((o,i)=>`<div class="ch ${i===1?'on':''}"><span class="e">${esc(o.e)}</span><div><b>${esc(o.l)}</b><small>${esc(o.s)}</small></div></div>`).join('')}
+  <div class="ctl"><div class="bl" style="padding:8px 16px">سؤال بعدی ←</div><div class="bg2">قبلی</div></div></div>`;
+ }
+ if(S.pv==='design'){
+  const d=c.defCard,n=c.cards.length,order=n>=3?[(d+n-1)%n,d,(d+1)%n]:n===2?[(d+1)%2,d]:[d];
+  return `${bg}<div class="shade dim"></div><div class="mp">${tag}<div class="prog"><i class="d"></i><i class="d"></i><i></i></div><div class="ttl">پوسترت را شخصی کن</div>
+  <div class="cards3">${order.map((i)=>`<div class="${i===d?'a':'s'}" style="background-image:${bgOf(c.cards[i].img,c.cards[i].g)}">${esc(c.cards[i].name)}</div>`).join('')}</div>
+  <div class="hint" style="text-align:center">رنگ پوستر</div><div class="sws">${c.colors.map((k,i)=>`<i class="${(S.accI||0)===i?'on':''}" style="background:${k[0]}" title="${esc(k[1])}"></i>`).join('')}</div>
+  <div class="ta">${esc(c.pt.sample)}</div><div class="ctl" style="margin-top:auto"><div class="bl" style="padding:8px 16px">دیدن پوستر ←</div><div class="bg2">قبلی</div></div></div>`;
+ }
+ return `<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp" style="padding-top:20px"><div style="width:26px;height:26px;border:1px solid var(--m-line);border-radius:8px;display:grid;place-items:center;align-self:flex-start;background:#ffffff14;font-size:12px">✕</div>
+ <div class="pcont" style="width:80%;margin:10px auto 0" id="ppv"></div>
+ <div class="glass"><div class="p">⬇ دانلود</div><div>🔗 لینک</div><div>⤴ اشتراک</div><div>✎ ویرایش</div></div></div>`;
+}
+function renderPoster(box){renderPosterX(box,cur(),{})}
+function renderPosterX(box,c,o){
+ const p=c.pt,acc=c.colors[o.acc??(S.accI||0)][0],card=c.cards[(o.card??c.defCard)%c.cards.length],txt=o.sample??p.sample,nm=o.name??p.name;
+ const pos={top:'top:17%',middle:'top:50%;transform:translateY(-50%)',bottom:'bottom:15%'}[p.pos];
+ const fs=(len=>len>90?5.2:len>60?6.2:7.4)(txt.length)*p.size/100;
+ box.innerHTML=`<div class="poster" style="background-image:${bgOf(card.img,card.g)}"><div class="ov" style="background:linear-gradient(0deg,rgba(8,14,10,${p.dark/100+.25}) 0%,rgba(8,14,10,${p.dark/160}) 70%)"></div>
+ ${p.showNum&&p.num?`<div class="num" style="color:${acc}">${esc(p.num)}</div>`:''}<div class="lab" style="color:${acc}">${esc(p.label)}</div>
+ <div class="tx" style="${pos};font-size:${fs}cqw">${esc(txt||'جملهٔ تو اینجا می‌آید')}</div>
+ <div class="ft"><span>${nm?esc(nm)+' —':''}</span><span style="color:${acc}">${esc(c.title)}</span></div></div>`;
+}
+function afterRender(){if(S.pv==='poster'){const b=$('#ppv');if(b)renderPoster(b)}}
+const _rp=renderPV;renderPV=function(){_rp();afterRender()};
+
+/* ---------- posters ---------- */
+const NAMES=['یک رؤیاباف','ستارهٔ آبی','آرزو','نیما','مهسا','هوادار سرخ','پویا','کیانا','رها','آریا','سپیده','بهار'];
+function samplePosters(c){
+ const sents=[...c.sug,'امروز شروع می‌کنم، نه فردا.','همین حالا بهترین زمانه.','با هم می‌شه.','قدم کوچک هم قدمه.','من می‌تونم، تو هم می‌تونی.','باور داشتن اولین قدمه.','هیچ‌وقت دیر نیست.','رؤیاهام بزرگ‌ترن از ترسم.'];
+ return Array.from({length:12},(_,i)=>({id:c.id.slice(-2)+'k'+(i+4)+'x'+((i*7)%10),sample:sents[i%sents.length],name:NAMES[i],card:i%c.cards.length,acc:i%5,
+  st:c.pt.approval?(i%4===0?'pending':i%7===5?'hidden':'ok'):(i%7===5?'hidden':'ok'),when:`${fa(1+i%6)} ساعت پیش`,dl:i%3!==0}));
+}
+function vPosters(){
+ const id=S.pc||C.find(c=>c.status!=='draft').id,c=C.find(x=>x.id===id),f=S.pf||'all';
+ const all=samplePosters(c),list=all.filter(x=>f==='all'||x.st===f);
+ const n=k=>all.filter(x=>x.st===k).length;
+ $('#main').innerHTML=`<div class="top"><div><h1>پوسترهای ساخته‌شده</h1><p>هر پوستر یک لینک اختصاصی دارد. با آن لینک، نتیجه را می‌شود دید و دانلود کرد.</p></div>
+  <div class="row"><label for="pc" style="font-weight:700">پویش</label><select id="pc" style="width:220px">${C.filter(x=>x.status!=='draft').map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div></div>
+ <div class="grid kpis" style="margin-bottom:16px"><div class="card kpi"><small>کل پوسترها</small><b>${fa(c.stats.posters)}</b></div>
+  <div class="card kpi"><small>در انتظار تأیید</small><b>${fa(n('pending'))}</b></div><div class="card kpi"><small>مخفی‌شده</small><b>${fa(n('hidden'))}</b></div></div>
+ <div class="tabs" role="tablist">${[['all','همه'],['ok','تأییدشده'],['pending','در انتظار'],['hidden','مخفی']].map(([k,l])=>`<button role="tab" aria-selected="${f===k}" data-pf="${k}">${l}${k==='all'?'':`<span class="n">${fa(n(k))}</span>`}</button>`).join('')}</div>
+ ${c.pt.linkOn===false?'<div class="card" style="margin-bottom:14px;background:var(--warn-bg);color:var(--warn);border:0">لینک اختصاصی برای این پویش خاموش است. از «طراحی پوستر» روشنش کن.</div>':''}
+ <div class="pgrid">${list.map(x=>`<article class="pcard"><div class="pcont" data-view="${x.id}" data-vc="${c.id}" role="button" tabindex="0" aria-label="دیدن پوستر ${esc(x.name)}" id="pp_${x.id}"></div>
+  <div class="meta"><b style="color:var(--ink)">${esc(x.name)}</b><span class="chip ${x.st==='ok'?'run':x.st==='pending'?'draft':''}">${x.st==='ok'?'تأییدشده':x.st==='pending'?'در انتظار':'مخفی'}</span></div>
+  <div class="url ltr">poster.example/p/${x.id}</div><div class="meta"><span>${x.when}</span><span>${x.dl?'دانلود شده':'—'}</span></div>
+  <div class="acts"><button class="btn sm vio" data-view="${x.id}" data-vc="${c.id}">دیدن</button><button class="btn sm" data-cp="${x.id}">${IC.copy}لینک</button>
+  ${x.st==='pending'?`<button class="btn sm pri" data-ap="${x.id}">تأیید</button>`:''}</div></article>`).join('')}</div>
+ ${list.length?'':'<p style="color:var(--muted)">پوستری در این بخش نیست.</p>'}`;
+ list.forEach(x=>{const b=$('#pp_'+x.id);if(b){b.classList.add('pcont');renderPosterX(b,c,x)}});
+}
+function openPub(pid,cid){
+ const c=C.find(x=>x.id===cid),x=samplePosters(c).find(y=>y.id===pid);if(!x)return;
+ const pend=x.st!=='ok';
+ $('#pubc').innerHTML=`<div class="pub-top"><button class="ib" data-closepub aria-label="بستن">✕</button><span style="font-size:12px">پیش‌نمایش صفحهٔ لینک (همان چیزی که دانش‌آموز می‌فرستد)</span></div>
+ <div class="urlbar">poster.example/p/${x.id}</div>
+ <div class="pubphone"><span class="pill" style="border:1px solid #dfff6988;color:var(--m-lime);border-radius:999px;padding:0 12px;font-size:11px">✦ ${esc(c.title)}</span>
+  ${pend?`<div style="padding:60px 10px;text-align:center"><div style="font-size:36px">⏳</div><b>این پوستر هنوز تأیید نشده</b><p class="hint" style="color:var(--m-muted);font-size:12px">بعد از تأیید مدیر، همین لینک پوستر را نشان می‌دهد.</p></div>`
+  :`<div class="pcont" id="pubposter" style="width:88%"></div>
+  <div class="by">${c.pt.linkName!==false&&x.name?`ساخته‌شده توسط<b>${esc(x.name)}</b>`:'ساخته‌شده در پویش'}<span>${x.when}</span></div>
+  <div class="btns"><div class="p">⬇ دانلود</div><div>🔗 کپی لینک</div><div>⤴ اشتراک</div></div>`}
+  <div class="cta">تو هم پوستر خودت را بساز ←</div></div>`;
+ $('#pub').classList.add('on');if(!pend)renderPosterX($('#pubposter'),c,x);
+}
+/* ---------- stats ---------- */
+function vStats(){
+ const id=S.statC||C.find(c=>c.status==='run').id,c=C.find(x=>x.id===id),s=c.stats;
+ const f=[['باز کردن لینک',Math.round(s.part*1.35)],['شروع ساخت',s.part],['پاسخ سؤال‌ها',Math.round(s.part*.9)],['انتخاب طرح',Math.round(s.posters*1.02)],['پوستر ساخته‌شده',s.posters],['دانلود',s.dl]];
+ const mx=Math.max(...f.map(x=>x[1]),1),dm=Math.max(...s.days,1);
+ const dn=['ش','ی','د','س','چ','پ','ج'];
+ $('#main').innerHTML=`<div class="top"><div><h1>آمار پویش</h1><p>عددها از یک منبع مرکزی خوانده می‌شوند. پیش‌نمایش مدیر شمرده نمی‌شود.</p></div>
+  <div class="row"><label for="sc" style="font-weight:700">پویش</label><select id="sc" style="width:220px">${C.filter(x=>x.status!=='draft').map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div></div>
+ <div class="grid kpis" style="margin-bottom:16px">
+  <div class="card kpi"><small>شرکت‌کنندهٔ یکتا</small><b>${fa(s.part)}</b><span style="color:var(--muted)">هر نفر یک بار، حتی با ده پوستر</span></div>
+  <div class="card kpi"><small>پوستر ساخته‌شده</small><b>${fa(s.posters)}</b><span style="color:var(--muted)">هر پوستر یک شناسهٔ مستقل</span></div>
+  <div class="card kpi"><small>دانلود</small><b>${fa(s.dl)}</b><span>${fa(Math.round(s.dl/Math.max(s.posters,1)*100))}٪ نرخ دانلود</span></div>
+  <div class="card kpi"><small>میانگین پوستر برای هر نفر</small><b>${(s.posters/Math.max(s.part,1)).toLocaleString('fa-IR',{maximumFractionDigits:1})}</b></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <div class="card"><h3>مسیر دانش‌آموز</h3><p class="sub">از باز کردن لینک تا دانلود</p><div class="funnel">${f.map(([l,v])=>`<div class="fr"><span>${l}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${fa(v)}</b></div>`).join('')}</div></div>
+  <div class="card"><h3>پوستر در ۷ روز گذشته</h3><p class="sub">تعداد پوستر ساخته‌شده در هر روز</p>
+   <svg viewBox="0 0 320 170" role="img" aria-label="نمودار ستونی پوستر در هفت روز" style="width:100%;height:auto"><g stroke="var(--line)" stroke-width="1">${[20,60,100,140].map(y=>`<line x1="0" x2="320" y1="${y}" y2="${y}"/>`).join('')}</g>
+   ${s.days.map((v,i)=>{const h=v/dm*115,x=300-i*44-30;const last=i===6;return `<rect x="${x}" y="${145-h}" width="30" height="${h}" rx="6" fill="${last?'var(--green)':'var(--forest)'}" opacity="${last?1:.55}"/><text x="${x+15}" y="${140-h}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="Vazirmatn,Tahoma">${fa(v)}</text><text x="${x+15}" y="162" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="Vazirmatn,Tahoma">${dn[i]}</text>`}).join('')}</svg></div></div>
+ <details style="margin-top:16px"><summary>جزئیات کلیک‌ها</summary><div class="row" style="margin-bottom:12px"><span class="lbl">مرحله</span><div class="seg" id="stg">${[['all','همه'],['card','کارت'],['color','رنگ'],['ans','پاسخ'],['out','دکمه‌های خروجی']].map(([k,l])=>`<button data-stg="${k}" aria-pressed="${(S.stg||'all')===k}">${l}</button>`).join('')}</div></div>
+ <div class="tw" style="margin-bottom:14px"><table><tr><th>مرحله</th><th>مورد</th><th>کلیک</th><th>سهم</th></tr>${clicks(c).map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${fa(r[2])}</td><td>${fa(r[3])}٪</td></tr>`).join('')}</table></div></details>`;
+}
+function clicks(c){
+ const s=c.stats.posters||100;const rows=[];
+ const sp=(arr,t)=>{const w=arr.map((_,i)=>arr.length-i+1),sum=w.reduce((a,b)=>a+b,0);return arr.map((n,i)=>[t,n,Math.round(s*w[i]/sum),Math.round(w[i]/sum*100)])};
+ const all=[...sp(c.cards.map(x=>x.name),'card'),...sp(c.colors.map(x=>x[1]),'color'),...sp((c.qs[0]?.opts||[]).map(o=>o.l),'ans'),...sp(['دانلود','اشتراک‌گذاری','ویرایش'],'out')];
+ const nm={card:'کارت',color:'رنگ',ans:'پاسخ',out:'خروجی'};const f=S.stg||'all';
+ return all.filter(r=>f==='all'||r[0]===f).map(r=>[nm[r[0]],r[1],r[2],r[3]]);
+}
+/* ---------- users ---------- */
+const U=[['سارا احمدی','مدیر مرکزی','همهٔ پویش‌ها','فعال'],['محمد کریمی','ادمین','داستان تو، تصویر تو','فعال'],['نگار رضایی','ناظر','داستان تو، تصویر تو — با هم قوی‌تریم','فعال'],['علی موسوی','ناظر','هفتهٔ کتاب','غیرفعال']];
+function vUsers(){
+ $('#main').innerHTML=`<div class="top"><div><h1>کاربران و دسترسی</h1><p>مدیر مرکزی همه‌چیز را می‌بیند. ادمین نام و توضیح پویش خودش را ویرایش می‌کند. ناظر فقط آمار می‌بیند.</p></div><button class="btn pri" data-act="adduser">${IC.plus}افزودن کاربر</button></div>
+ <div class="tw"><table><tr><th>نام</th><th>نقش</th><th>پویش‌ها</th><th>وضعیت</th></tr>${U.map(u=>`<tr><td><b>${u[0]}</b></td><td><span class="chip ${u[1]==='مدیر مرکزی'?'run':u[1]==='ادمین'?'end':''}">${u[1]}</span></td><td>${u[2]}</td><td>${u[3]}</td></tr>`).join('')}</table></div>
+ <div class="card" style="margin-top:16px"><h3>سطح دسترسی هر نقش</h3><div class="tw" style="margin-top:10px"><table><tr><th>اقدام</th><th>مدیر مرکزی</th><th>ادمین</th><th>ناظر</th></tr>
+ ${[['ساخت و انتشار پویش','✓','—','—'],['ویرایش نام و توضیح','✓','✓','—'],['دیدن آمار','✓','✓','✓'],['مدیریت دسترسی','✓','—','—']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div></div>`;
+}
+
+/* ---------- interactive flow ---------- */
+let FL=null;
+const flList=c=>['intro',...(c.guided&&c.qs.length?[...c.qs.map((_,i)=>'q'+i),'sug']:[]),'write','design','result'];
+const flLabel=(c,k)=>k==='intro'?'صفحهٔ شروع':k==='sug'?'جمله‌های پیشنهادی':k==='write'?'نوشتن جمله':k==='design'?'انتخاب طرح و رنگ':k==='result'?'پوستر نهایی':'سؤال '+fa(+k.slice(1)+1);
+function openFlow(){const c=cur();FL={step:'intro',ans:{},text:'',name:'',card:c.defCard,acc:0};drawFlow();$('#flow').classList.add('on')}
+function flGo(k){FL.step=k;drawFlow()}
+function flMove(d){const c=cur(),l=flList(c),i=l.indexOf(FL.step)+d;if(i>=0&&i<l.length)flGo(l[i])}
+function drawFlow(){
+ const c=cur(),l=flList(c),st=FL.step,acc=c.colors[FL.acc][0];
+ const dim=st!=='intro'&&st!=='result';
+ const bg=`<div class="bgl" style="background:${st==='result'?'radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)':bgOf(c.bg,c.bgG)};background-size:cover;background-position:center"></div><div class="shade ${dim?'dim':''}"></div>`;
+ const tag=`<span class="pill">✦ ${esc(c.title||'پویش')}</span>`;
+ const nav=(canNext,nextLbl='ادامه ←')=>`<div class="ctl"><button class="bl" data-fl="next" style="padding:9px 18px" ${canNext?'':'disabled'}>${nextLbl}</button><button class="bg2" data-fl="back">قبلی</button></div>`;
+ let h='';
+ if(st==='intro'){const [a,b]=String(c.headline).split('\n');
+  h=`${bg}<div class="mp"><div style="margin-top:auto"></div>${tag}${c.kicker?`<div class="kick" style="margin-top:12px">${esc(c.kicker)}</div>`:''}
+  <div class="big">${esc(a||'')}${b?`<em>${esc(b)}</em>`:''}</div><p class="hint" style="margin-bottom:12px">${esc(c.intro)}</p>
+  <button class="bl" data-fl="next">${esc(c.btn)} ←</button>${c.counter?`<div class="cntr"><b>${c.stats.posters?fa(c.stats.posters):'اولین پوستر را تو بساز'}</b><span class="hint">${c.stats.posters?esc(c.counterLabel):''}</span></div>`:''}</div>`}
+ else if(st[0]==='q'){const qi=+st.slice(1),q=c.qs[qi],sel=FL.ans[qi];
+  h=`${bg}<div class="mp">${tag}<div class="prog">${c.qs.map((_,i)=>`<i class="${i<=qi?'d':''}"></i>`).join('')}</div>
+  <div class="kick" style="margin-top:22px;direction:rtl;text-align:right">سؤال ${fa(qi+1)} از ${fa(c.qs.length)}</div><div class="ttl">${esc(q.title)}</div><p class="hint" style="margin-bottom:10px">${esc(q.hint)}</p>
+  ${q.opts.map((o,j)=>`<button class="ch ${sel===j?'on':''}" data-fl="ans:${qi}:${j}" aria-pressed="${sel===j}"><span class="e">${esc(o.e)}</span><div><b>${esc(o.l)}</b><small>${esc(o.s)}</small></div></button>`).join('')}
+  ${nav(sel!==undefined,qi===c.qs.length-1?'ببینیم چی می‌شه ←':'سؤال بعدی ←')}</div>`}
+ else if(st==='sug'){
+  h=`${bg}<div class="mp">${tag}<div class="ttl" style="margin-top:24px">جملهٔ پوسترت را انتخاب کن</div>
+  ${c.sug.filter(x=>x.trim()&&x.length<=140).map((x,k)=>`<button class="sg" data-fl="pick:${k}">«${esc(x)}»<small>انتخاب جمله ←</small></button>`).join('')}
+  <div class="ctl"><button class="bg2" data-fl="back">تغییر جواب‌ها</button><button data-fl="own" style="background:none;border:0;color:var(--acc,var(--m-lime));text-decoration:underline;font:inherit;font-size:11.5px;cursor:pointer">جملهٔ خودم را می‌نویسم</button></div></div>`}
+ else if(st==='write'){const n=FL.text.length;
+  h=`${bg}<div class="mp"><div style="display:flex;justify-content:space-between;align-items:center">${tag}<span class="hint ltr">1 / 3</span></div><div class="prog"><i class="d"></i><i></i><i></i></div>
+  <div class="ttl" style="margin-top:14px">حالا تو بگو؛ داستانت چیه؟</div>
+  <label class="lbl2" for="fl_text">جملهٔ تو</label><textarea id="fl_text" maxlength="140" dir="auto">${esc(FL.text)}</textarea><div class="cnt" style="color:var(--m-muted)" id="fl_cnt">${fa(n)} / ${fa(140)}</div>
+  <label class="lbl2" for="fl_name" style="margin-top:8px">نام یا لقب (اختیاری)</label><input type="text" id="fl_name" maxlength="30" value="${esc(FL.name)}" placeholder="مثلاً یک رؤیاباف">
+  <div id="fl_msg" class="hint" style="color:#ffb4ab;min-height:18px;margin-top:4px"></div>${nav(true)}</div>`}
+ else if(st==='design'){const n=c.cards.length,d=FL.card,order=n>=3?[(d+n-1)%n,d,(d+1)%n]:n===2?[(d+1)%2,d]:[d];
+  h=`${bg}<div class="mp"><div style="display:flex;justify-content:space-between;align-items:center">${tag}<span class="hint ltr">2 / 3</span></div><div class="prog"><i class="d"></i><i class="d"></i><i></i></div>
+  <div class="ttl" style="margin-top:10px">پوسترت را شخصی کن</div>
+  <div class="cards3">${order.map(i=>`<button class="${i===d?'a':'s'}" data-fl="card:${i}" style="background-image:${bgOf(c.cards[i].img,c.cards[i].g)}" aria-pressed="${i===d}">${esc(c.cards[i].name)}</button>`).join('')}</div>
+  <div class="hint" style="text-align:center">رنگ پوستر</div><div class="sws">${c.colors.map((k,i)=>`<button class="${FL.acc===i?'on':''}" data-fl="acc:${i}" style="background:${k[0]}" aria-label="${esc(k[1])}" aria-pressed="${FL.acc===i}"></button>`).join('')}</div>
+  <div class="ta" style="border:1px solid var(--m-line);border-radius:10px;padding:8px 10px;font-size:12px;background:#0d1a12">${esc(FL.text)}</div>${nav(true,'دیدن پوستر ←')}</div>`}
+ else{
+  h=`<div class="bgl" style="background:radial-gradient(circle at 50% 30%,#1f3a2a,#0c1410)"></div><div class="mp" style="padding-top:20px"><button class="fl-x" data-fl="restart" aria-label="بستن و شروع دوباره">✕</button>
+  <div class="pcont" style="width:80%;margin:14px auto 0" id="fl_poster"></div>
+  ${c.pt.linkOn!==false?`<div class="ltr" style="text-align:center;margin-top:10px;font-size:10.5px;color:var(--m-muted)">poster.example/p/${FL.id||(FL.id='x'+Math.random().toString(36).slice(2,7))}</div>`:''}
+  <div class="glass"><button class="p" data-fl="dl">⬇ دانلود</button>${c.pt.linkOn!==false?'<button data-fl="lk">🔗 لینک</button>':''}<button data-fl="sh">⤴ اشتراک</button><button data-fl="ed">✎ ویرایش</button></div></div>`}
+ $('#flc').innerHTML=`<aside class="fl-steps"><h4>مرحله‌ها</h4>${l.map(k=>`<button data-fl="jump:${k}" class="${k===st?'on':''}"><i></i>${flLabel(c,k)}</button>`).join('')}<small>همه‌چیز را مثل دانش‌آموز امتحان کن. این پیش‌نمایش در آمار ثبت نمی‌شود.</small></aside>
+ <div><div class="fl-banner"><span>پیش‌نمایش تعاملی</span><span><button data-fl="restart">شروع دوباره</button> <button data-fl="close" aria-label="بستن">✕ بستن</button></span></div><div class="phone fl-phone" style="--acc:${acc}">${h}</div></div>`;
+ if(st==='result')renderPosterX($('#fl_poster'),c,{sample:FL.text,name:FL.name,card:FL.card,acc:FL.acc});
+ const f=$('#fl_text');if(f&&FL._focus){f.focus();f.setSelectionRange(f.value.length,f.value.length)}
+}
+function flClick(t){
+ const c=cur(),[a,x,y]=t.dataset.fl.split(':');
+ if(a==='close'){$('#flow').classList.remove('on');return}
+ if(a==='restart'){FL={step:'intro',ans:{},text:'',name:'',card:c.defCard,acc:0};drawFlow();return}
+ if(a==='next'){if(FL.step==='write'){if(!FL.text.trim()){const m=$('#fl_msg');if(m)m.textContent='یک جملهٔ کوتاه بنویس.';return}}flMove(1);return}
+ if(a==='back'){flMove(-1);return}
+ if(a==='jump'){if(['design','result'].includes(x)&&!FL.text.trim())FL.text=c.pt.sample;flGo(x);return}
+ if(a==='ans'){FL.ans[+x]=+y;const o=c.qs[+x].opts[+y];FL.pickAns=o.l;drawFlow();return}
+ if(a==='pick'){FL.text=c.sug.filter(z=>z.trim()&&z.length<=140)[+x];flGo('write');return}
+ if(a==='own'){flGo('write');FL._focus=1;drawFlow();FL._focus=0;return}
+ if(a==='card'){FL.card=+x;drawFlow();return}
+ if(a==='acc'){FL.acc=+x;drawFlow();return}
+ if(a==='ed'){flGo('design');return}
+ if(a==='dl'){toast('در نسخهٔ واقعی، PNG پوستر ذخیره می‌شود');return}
+ if(a==='sh'){toast('در نسخهٔ واقعی، برگهٔ اشتراک دستگاه باز می‌شود');return}
+ if(a==='lk'){const u='poster.example/p/'+FL.id;try{navigator.clipboard.writeText('https://'+u).then(()=>toast('لینک پوستر کپی شد')).catch(()=>toast(u))}catch{toast(u)}return}
+}
+/* ---------- events ---------- */
+function setPath(o,path,v){const k=path.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[isNaN(k[i])?k[i]:+k[i]];t[isNaN(k.at(-1))?k.at(-1):+k.at(-1)]=v}
+function touch(){const s=$('#saved');if(s)s.textContent='● ذخیره در پیش‌نویس'}
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='fl_text'){FL.text=t.value;$('#fl_cnt').textContent=fa(t.value.length)+' / '+fa(140);const m=$('#fl_msg');if(m)m.textContent='';return}
+ if(t.id==='fl_name'){FL.name=t.value;return}
+ if(t.id==='pc'){S.pc=t.value;vPosters();return}
+ if(t.id==='q'){S.q=t.value;vCampaigns();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length);return}
+ if(t.id==='sc'){S.statC=t.value;vStats();return}
+ if(t.id==='ty'){cur().type=t.value;return}
+ const b=t.dataset?.b;if(!b||S.view!=='editor')return;
+ const c=cur();let v=t.type==='checkbox'?t.checked:t.type==='range'?+t.value:t.value;
+ setPath(c,b,v);touch();
+ if(b==='title'){$('#eh').textContent=v||'پویش جدید'}
+ const cn=$(`[data-cnt="${b}"]`);if(cn){const m=t.maxLength;cn.textContent=fa(v.length)+' / '+fa(m);cn.classList.toggle('over',v.length>=m)}
+ if(b==='pt.size')$('#o_size').textContent=fa(v)+'٪';if(b==='pt.dark')$('#o_dark').textContent=fa(v)+'٪';
+ if(t.type==='checkbox'){renderForm()}
+ if(/^qs\./.test(b)&&/\.title$|\.l$/.test(b)&&!/opts/.test(b)){const h=document.querySelectorAll('.qb>header b')[+b.split('.')[1]];if(h)h.textContent=v||'سؤال بدون عنوان'}
+ if(b.startsWith('qs.'))S.pv='q';
+ if(b==='pt.sample'||b.startsWith('pt.')){S.pv='poster'}
+ if(b.startsWith('cards.')||b.startsWith('colors.'))S.pv='design';
+ renderPV();
+});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.dataset.def!==undefined){cur().defCard=+t.dataset.def;S.pv='design';renderForm();renderPV();return}
+ const fp=t.dataset.file;if(!fp)return;const file=t.files[0];if(!file)return;
+ if(file.size>2*1024*1024){toast('حجم تصویر بیشتر از ۲ مگابایت است');return}
+ const r=new FileReader();r.onload=()=>{setPath(cur(),fp,r.result);if(fp==='bg')S.pv='intro';else S.pv='design';touch();renderForm();renderPV()};r.readAsDataURL(file);
+});
+document.addEventListener('click',e=>{
+ const fb=e.target.closest('#flow [data-fl]');if(fb&&FL){flClick(fb);return}
+ const t=e.target.closest('button,[data-act],[data-oq],[data-view]');if(!t)return;
+ const d=t.dataset;
+ if(d.go){go(d.go);return}
+ if(d.cdel!==undefined){const c=cur(),i=+d.cdel;if(c.cards.length<=1){toast('حداقل یک کارت لازم است');return}c.cards.splice(i,1);if(i<c.defCard)c.defCard--;else if(i===c.defCard)c.defCard=0;S.pv='design';renderForm();renderPV();toast('کارت حذف شد');return}
+ if('cadd' in d){const c=cur();c.cards.push({name:'کارت تازه',img:'',g:c.cards.length%6});S.pv='design';renderForm();renderPV();toast('کارت تازه اضافه شد');return}
+ if(d.pf){S.pf=d.pf;vPosters();return}
+ if(d.view){openPub(d.view,d.vc);return}
+ if('closepub' in d){$('#pub').classList.remove('on');return}
+ if(d.cp){try{navigator.clipboard.writeText('https://poster.example/p/'+d.cp).then(()=>toast('لینک پوستر کپی شد')).catch(()=>toast('poster.example/p/'+d.cp))}catch{toast('poster.example/p/'+d.cp)}return}
+ if(d.ap){toast('پوستر تأیید شد و لینکش فعال است');S.approved=1;const b=e.target.closest('.pcard');if(b){const ch=b.querySelector('.chip');ch.className='chip run';ch.textContent='تأییدشده';e.target.remove()}return}
+ if(d.tab){S.tab=d.tab;vCampaigns();return}
+ if(d.edit){S.cur=d.edit;S.et='base';S.pv='intro';S.view='editor';render();window.scrollTo(0,0);return}
+ if(d.posters){S.pc=d.posters;S.pf='all';go('posters');return}
+ if(d.stat){S.statC=d.stat;go('stats');return}
+ if(d.copy){const c=C.find(x=>x.id===d.copy);try{navigator.clipboard.writeText('https://'+link(c)).then(()=>toast('لینک کپی شد')).catch(()=>toast(link(c)))}catch{toast(link(c))}return}
+ if(d.end){const c=C.find(x=>x.id===d.end);$('#modalc').innerHTML=`<h3 style="margin-bottom:6px">پایان «${esc(c.title)}»؟</h3><p style="color:var(--muted);margin-bottom:16px">بعد از پایان، لینک برای دانش‌آموز «فعال نیست» نشان می‌دهد. آمار می‌ماند.</p><div class="row"><button class="btn pri" data-yes="${c.id}">پایان پویش</button><button class="btn" data-no>انصراف</button></div>`;$('#modal').classList.add('on');return}
+ if(d.yes){C.find(x=>x.id===d.yes).status='end';$('#modal').classList.remove('on');toast('پویش پایان یافت');render();return}
+ if('no' in d){$('#modal').classList.remove('on');return}
+ if(d.act==='new'){const n=base({id:'c'+Date.now(),title:'',description:'',status:'draft',bgG:C.length%6});C.unshift(n);S.cur=n.id;S.et='base';S.pv='intro';S.view='editor';render();return}
+ if(d.act==='adduser'){toast('در نسخهٔ نمایشی فعال نیست');return}
+ if(d.act==='flow'||d.act==='reset-pv'){openFlow();return}
+ if(d.act==='publish'){const c=cur();c.status='run';toast('منتشر شد. لینک را کپی کن.');renderForm();$('#main .top .chip').outerHTML=`<span class="chip run"><i></i>در حال اجرا</span>`;return}
+ if(d.act==='draft'){toast('در پیش‌نویس ذخیره شد');return}
+ if(d.et){setTab(d.et);return}
+ if(d.pv){S.pv=d.pv;renderPV();return}
+ if(d.oq!==undefined&&!e.target.closest('.ib')){S.openQ=S.openQ===+d.oq?-1:+d.oq;S.pv='q';renderForm();renderPV();return}
+ if(d.qm){const[i,dir]=d.qm.split(':').map(Number),a=cur().qs,j=i+dir;if(j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];S.openQ=j;S.pv='q';renderForm();renderPV()}return}
+ if(d.qd){const a=cur().qs;if(a.length<=1){toast('حداقل یک سؤال لازم است');return}a.splice(+d.qd,1);S.openQ=0;renderForm();renderPV();return}
+ if(d.od){const[i,j]=d.od.split(':').map(Number),o=cur().qs[i].opts;if(o.length<=2){toast('هر سؤال حداقل دو گزینه دارد');return}o.splice(j,1);renderForm();renderPV();return}
+ if(d.oa){cur().qs[+d.oa].opts.push({e:'⭐',l:'گزینهٔ تازه',s:''});renderForm();renderPV();return}
+ if('qa' in d){const a=cur().qs;a.push({title:'',hint:'',opts:[{e:'⭐',l:'',s:''},{e:'🌟',l:'',s:''}]});S.openQ=a.length-1;S.pv='q';renderForm();renderPV();return}
+ if(d.g){const[p,i]=d.g.split(':');setPath(cur(),p,+i);if(p==='bgG'){cur().bg=''}else{const k=+p.split('.')[1];cur().cards[k].img=''}renderForm();renderPV();return}
+ if(d.clr){setPath(cur(),d.clr,'');renderForm();renderPV();return}
+ if(d.pos){cur().pt.pos=d.pos;S.pv='poster';renderForm();renderPV();return}
+ if(d.ratio){cur().pt.ratio=d.ratio;renderForm();return}
+ if(d.stg){S.stg=d.stg;vStats();$('details').open=true;return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#flow').classList.remove('on');$('#modal').classList.remove('on');$('#pub').classList.remove('on')}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();e.target.click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cc.new')){e.preventDefault();e.target.click()}});
+document.addEventListener('dragover',e=>{const a=e.target.closest('[data-drop]');if(a){e.preventDefault();a.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const a=e.target.closest('[data-drop]');if(a)a.classList.remove('over')});
+document.addEventListener('drop',e=>{const a=e.target.closest('[data-drop]');if(!a)return;e.preventDefault();a.classList.remove('over');const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/')){toast('فقط فایل تصویر');return}if(f.size>2*1024*1024){toast('حجم تصویر بیشتر از ۲ مگابایت است');return}const r=new FileReader();r.onload=()=>{setPath(cur(),a.dataset.drop,r.result);S.pv='design';touch();renderForm();renderPV()};r.readAsDataURL(f)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.qb>header')){e.preventDefault();e.target.click()}});
+S.view='campaigns';render();
+</script>
+
+</body></html>
