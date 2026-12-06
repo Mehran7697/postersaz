@@ -443,7 +443,49 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  .user-table th,.user-table td {padding:6px 3px}
  .user-role,.user-table .btn {padding-inline:3px}
 }
-@media(max-width:720px){.manager-layout{grid-template-columns:minmax(0,1fr)}.manager-sections{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.manager-sections button{text-align:center;padding:6px 2px;font-size:13px}}
+.campaign-home .manager-mobile-header{display:none}
+@media(max-width:720px){
+ .manager-layout{grid-template-columns:minmax(0,1fr)}
+ /* هدر باید بالای کشو (z-index:72) و backdrop (71) بماند تا دکمه ☰ هنگام باز بودن منو قابل کلیک و بستن باشد. */
+ .campaign-home .manager-mobile-header{display:flex;justify-content:flex-start;gap:12px;padding-bottom:10px;position:relative;z-index:73;pointer-events:none}
+ .campaign-home .manager-mobile-header h2{font-size:20px}
+ .manager-mobile-header button{min-width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;pointer-events:auto}
+ .manager-layout .manager-sections{
+  display:grid;
+  position:fixed;
+  right:0;
+  top:0;
+  bottom:0;
+  width:min(280px,82vw);
+  height:100dvh;
+  z-index:72;
+  /* بدون این، ردیف‌های grid تا پرکردن ارتفاع کشیده می‌شوند و هر دکمه ~۲۴۵px می‌شود. */
+  align-content:start;
+  overflow-y:auto;
+  border-block:0;
+  border-right:0;
+  border-left:1px solid var(--rule);
+  border-radius:16px 0 0 16px;
+  box-shadow:-16px 0 40px #16342f30;
+  transform:translateX(105%);
+  visibility:hidden;
+  transition:transform .24s ease,visibility .24s;
+ }
+ .manager-layout .manager-sections.open{
+  transform:translateX(0);
+  visibility:visible;
+ }
+ .manager-menu-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:71;
+  display:none;
+  border:0;
+  background:#16342f66;
+  padding:0;
+ }
+ .manager-menu-backdrop.open{display:block}
+}
 .campaign-home header {display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:16px}
 #campaignSearchToggle {margin-inline-start:auto;width:44px;height:44px;padding:0;display:grid;place-items:center}
 #campaignSearch {box-sizing:border-box;width:100%;margin-top:12px;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:12px;font:inherit}
@@ -1064,13 +1106,61 @@ function campaignHome(){
   renderCampaignEditor($('managerContent'),selected);
   return;
  }
- panel.innerHTML=`<div class="campaign-home manager-layout"><nav class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="managerContent"></div></div>`;
- const nav=panel.querySelector('.manager-sections'),content=$('managerContent');
+ panel.innerHTML=`<div class="campaign-home manager-layout">
+ <header class="manager-mobile-header">
+  <button type="button" class="btn btn-ghost" id="managerMenuToggle" aria-label="منوی مدیریت" aria-expanded="false" aria-controls="managerSections"><span aria-hidden="true">☰</span></button>
+  <h2>پوسترساز</h2>
+ </header>
+ <nav id="managerSections" class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
+ <button type="button" class="manager-menu-backdrop" id="managerMenuBackdrop" aria-label="بستن منوی مدیریت" tabindex="-1"></button>
+ <div id="managerContent"></div></div>`;
+ const nav=$('managerSections'),content=$('managerContent'),menuToggle=$('managerMenuToggle'),backdrop=$('managerMenuBackdrop');
+ const mobileManagerMenu=window.matchMedia('(max-width:720px)');
+ const closeManagerMenu=()=>{
+  menuToggle.setAttribute('aria-expanded','false');
+  menuToggle.setAttribute('aria-label','منوی مدیریت');
+  nav.classList.remove('open');
+  backdrop.classList.remove('open');
+  // بستن منو باید inert را برگرداند تا آیتم‌های پشت backdrop غیرفعال شوند.
+  if(mobileManagerMenu.matches){nav.setAttribute('aria-hidden','true');nav.setAttribute('inert','')}
+ };
+ const openManagerMenu=()=>{
+  menuToggle.setAttribute('aria-expanded','true');
+  menuToggle.setAttribute('aria-label','بستن منوی مدیریت');
+  nav.classList.add('open');
+  backdrop.classList.add('open');
+  nav.removeAttribute('aria-hidden');
+  // باز کردن منو باید inert را بردارد وگرنه هیچ آیتمی کلیک یا فوکوس نمی‌شود.
+  nav.removeAttribute('inert');
+ };
+ const syncManagerMenu=()=>{
+  if(mobileManagerMenu.matches){
+   const isOpen=menuToggle.getAttribute('aria-expanded')==='true';
+   if(isOpen)openManagerMenu();else closeManagerMenu();
+  }else{
+   menuToggle.setAttribute('aria-expanded','false');
+   nav.removeAttribute('aria-hidden');
+   nav.removeAttribute('inert');
+   nav.classList.remove('open');
+   backdrop.classList.remove('open');
+  }
+ };
+ menuToggle.onclick=()=>menuToggle.getAttribute('aria-expanded')==='true'?closeManagerMenu():openManagerMenu();
+ backdrop.onclick=closeManagerMenu;
+ mobileManagerMenu.addEventListener?.('change',syncManagerMenu);
+ syncManagerMenu();
+ nav.parentElement.onkeydown=e=>{
+  if(e.key!=='Escape'||menuToggle.getAttribute('aria-expanded')!=='true'||!menuToggle.offsetWidth)return;
+  closeManagerMenu();
+  menuToggle.focus();
+ };
  nav.onclick=e=>{
   const button=e.target.closest('[data-manager-section]');
   if(!button)return;
+  closeManagerMenu();
   closeCampaignEditor();managerSection=button.dataset.managerSection;campaignHome();
-  panel.querySelector('[aria-current="page"]').focus({preventScroll:true});
+  const menu=$('managerMenuToggle');
+  (menu.offsetWidth?menu:panel.querySelector('[aria-current="page"]')).focus({preventScroll:true});
  };
  if(managerSection==='overview'){
   content.innerHTML=`<header><h2>نمای کلی</h2></header><dl class="manager-summary">${[['کل پویش‌ها',list.length],['پوسترهای ثبت‌شده یا ساخته‌شده در این مرورگر',list.reduce((sum,c)=>sum+campaignPosterCount(c),0)]].map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>`;
