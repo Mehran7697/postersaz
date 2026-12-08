@@ -584,6 +584,10 @@ function checks(c){
   {t:'جملهٔ نمونهٔ پوستر',ok:!!c.pt.sample.trim(),good:'نمونه آماده است',bad:'جملهٔ نمونه خالی است'}];
 }
 /* ---------- preview ---------- */
+function previewCounter(c){
+ if(!c.counter||!c.stats.posters)return '';
+ return `<div class="cntr"><b>${fa(c.stats.posters)}</b><span class="hint">${esc(c.counterLabel)}</span></div>`;
+}
 function renderPV(){
  const c=cur(),el=$('#pv');if(!el)return;
  const acc=c.colors[0][0];
@@ -601,7 +605,7 @@ function pvBody(c){
   ${c.kicker?`<div class="kick" style="margin-top:12px">${esc(c.kicker)}</div>`:''}
   <div class="big">${esc(a||'')}${b?`<em>${esc(b)}</em>`:''}</div><p class="hint" style="margin-bottom:12px">${esc(c.intro)}</p>
   <div class="bl">${esc(c.btn)} ←</div>
-  ${c.counter?`<div class="cntr"><b>${c.stats.posters?fa(c.stats.posters):'اولین پوستر را تو بساز'}</b><span class="hint">${c.stats.posters?esc(c.counterLabel):''}</span></div>`:''}</div>`;
+  ${previewCounter(c)}</div>`;
  }
  if(S.pv==='q'){
   const q=c.guided?c.qs[Math.min(S.openQ,c.qs.length-1)]:null;
@@ -779,7 +783,7 @@ function drawFlow(){
  if(st==='intro'){const [a,b]=String(c.headline).split('\n');
   h=`${bg}<div class="mp"><div style="margin-top:auto"></div>${tag}${c.kicker?`<div class="kick" style="margin-top:12px">${esc(c.kicker)}</div>`:''}
   <div class="big">${esc(a||'')}${b?`<em>${esc(b)}</em>`:''}</div><p class="hint" style="margin-bottom:12px">${esc(c.intro)}</p>
-  <button class="bl" data-fl="next">${esc(c.btn)} ←</button>${c.counter?`<div class="cntr"><b>${c.stats.posters?fa(c.stats.posters):'اولین پوستر را تو بساز'}</b><span class="hint">${c.stats.posters?esc(c.counterLabel):''}</span></div>`:''}</div>`}
+  <button class="bl" data-fl="next">${esc(c.btn)} ←</button>${previewCounter(c)}</div>`}
  else if(st[0]==='q'){const qi=+st.slice(1),q=c.qs[qi],sel=FL.ans[qi];
   h=`${bg}<div class="mp">${tag}<div class="prog">${c.qs.map((_,i)=>`<i class="${i<=qi?'d':''}"></i>`).join('')}</div>
   <div class="kick" style="margin-top:22px;direction:rtl;text-align:right">سؤال ${fa(qi+1)} از ${fa(c.qs.length)}</div><div class="ttl">${esc(q.title)}</div><p class="hint" style="margin-bottom:10px">${esc(q.hint)}</p>
