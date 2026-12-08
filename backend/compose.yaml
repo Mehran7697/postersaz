@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: postersaz
+      POSTGRES_USER: postersaz
+      POSTGRES_PASSWORD: local-dev-only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postersaz_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postersaz", "-d", "postersaz"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+volumes:
+  postersaz_data:

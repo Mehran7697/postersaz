@@ -191,7 +191,7 @@ body[data-role="student"] #view-studio{overflow:hidden}
 
 /* Student-only welcome screen and animated number 7 between quiz questions */
 .student-studio .gq-intro-shell{min-height:calc(100svh - 160px);background:#0b1510;position:relative;isolation:isolate;overflow:hidden;color:#f3f8ee;display:flex;align-items:center;padding:66px clamp(20px,6vw,88px)}
-.student-studio .gq-intro-shell:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,#0b1510 0%,#0b1510ef 31%,#0b1510a8 58%,#0b15104d 100%),linear-gradient(0deg,#0b1510 0%,transparent 35%),var(--gq-bg,radial-gradient(circle,#27402c,#0b1510));background-size:cover;background-position:center 40%}
+.student-studio .gq-intro-shell:before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(90deg,#0b1510 0%,#0b1510ef 31%,#0b1510a8 58%,#0b15104d 100%),linear-gradient(0deg,#0b1510 0%,transparent 35%),var(--gq-bg,radial-gradient(circle,var(--campaign-cover-tint,#27402c),#0b1510));background-size:cover;background-position:center 40%}
 .student-studio .gq-intro-shell:after{content:"7";position:absolute;inset:auto 3% -110px auto;color:#e6ff7110;font-weight:900;font-size:clamp(240px,34vw,540px);line-height:1;direction:ltr;z-index:-1;pointer-events:none}
 .student-studio .gq-intro-inner{width:min(950px,100%);margin:auto;position:relative}
 .student-studio .gq-intro-tag{display:inline-flex;align-items:center;gap:9px;color:var(--uiAccent,#dfff69);border:1px solid color-mix(in srgb,var(--uiAccent,#dfff69) 40%,transparent);border-radius:30px;background:#15291b90;padding:8px 14px;font-weight:900;font-size:11px}
@@ -208,7 +208,7 @@ body[data-role="student"] #view-studio{overflow:hidden}
 .student-studio .gq-intro-start{background:var(--uiAccent,#dfff69);border:0;border-radius:7px;color:#0e2015;padding:15px 35px;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:24px;font-weight:900;font-size:15px;box-shadow:0 14px 45px #cfff2933;transition:transform .2s,box-shadow .2s}
 .student-studio .gq-intro-start:hover{transform:translateY(-3px);box-shadow:0 17px 48px #cfff2955}
 .student-studio .gq-intro-foot{font-size:11px;color:#a8baa7;margin:15px 0 0;line-height:2}
-@media(max-width:760px){.student-studio .gq-intro-shell{min-height:calc(100svh - 150px);padding:44px 24px}.student-studio .gq-intro-shell:before{background-image:linear-gradient(0deg,#0b1510 0%,#0b1510ea 27%,#0b151091 70%,#0b1510b5 100%),var(--gq-bg,radial-gradient(circle,#27402c,#0b1510));background-position:center 26%}.student-studio .gq-intro-heading{font-size:clamp(40px,10vw,57px);letter-spacing:-1px}.student-studio .gq-intro-kicker{margin-top:18px}.student-studio .gq-intro-desc{font-size:13px}.student-studio .gq-intro-start{width:100%}.student-studio .gq-intro-facts{gap:7px}.student-studio .gq-intro-facts span{font-size:10px}}
+@media(max-width:760px){.student-studio .gq-intro-shell{min-height:calc(100svh - 150px);padding:44px 24px}.student-studio .gq-intro-shell:before{background-image:linear-gradient(0deg,#0b1510 0%,#0b1510ea 27%,#0b151091 70%,#0b1510b5 100%),var(--gq-bg,radial-gradient(circle,var(--campaign-cover-tint,#27402c),#0b1510));background-position:center 26%}.student-studio .gq-intro-heading{font-size:clamp(40px,10vw,57px);letter-spacing:-1px}.student-studio .gq-intro-kicker{margin-top:18px}.student-studio .gq-intro-desc{font-size:13px}.student-studio .gq-intro-start{width:100%}.student-studio .gq-intro-facts{gap:7px}.student-studio .gq-intro-facts span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.student-studio .gq-intro-start{transition:none!important}}
 
 
@@ -245,7 +245,7 @@ body[data-role="student"].studio-paginated .ss-wizard-screen{display:none;height
 body[data-role="student"].studio-paginated .ss-wizard-screen.is-current{display:flex;flex-direction:column;animation:ssPageIn .23s ease both}
 @keyframes ssPageIn{from{opacity:.4;transform:translateX(-12px)}to{opacity:1;transform:none}}
 body[data-role="student"].studio-paginated .ss-wizard-cover{isolation:isolate;padding:clamp(16px,5vw,70px);background:radial-gradient(circle at 80% 35%,#344b37,var(--uiBackground,#0c1611) 67%)}
-body[data-role="student"].studio-paginated .ss-wizard-cover::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--ss-cover,linear-gradient(130deg,#24472c,#10180f));background-position:center 34%;background-size:cover;opacity:.84}
+body[data-role="student"].studio-paginated .ss-wizard-cover::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--ss-cover,linear-gradient(130deg,var(--campaign-cover-tint,#24472c),#10180f));background-position:center 34%;background-size:cover;opacity:.84}
 body[data-role="student"].studio-paginated .ss-wizard-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#0a1711f8 0%,#0a1711df 32%,#0a171177 71%,#0a171165),linear-gradient(0deg,#0b1711,transparent 34%)}
 body[data-role="student"].studio-paginated .ss-wizard-cover-inner{width:min(1120px,100%);margin:auto;position:relative}
 body[data-role="student"].studio-paginated .ss-wizard-cover h1{font-size:clamp(42px,8vw,94px);line-height:1.2;margin:21px 0 12px;font-weight:900;max-width:750px}
@@ -443,49 +443,7 @@ body[data-role="student"].studio-paginated .ss-design-page .ss-design-fields{fle
  .user-table th,.user-table td {padding:6px 3px}
  .user-role,.user-table .btn {padding-inline:3px}
 }
-.campaign-home .manager-mobile-header{display:none}
-@media(max-width:720px){
- .manager-layout{grid-template-columns:minmax(0,1fr)}
- /* هدر باید بالای کشو (z-index:72) و backdrop (71) بماند تا دکمه ☰ هنگام باز بودن منو قابل کلیک و بستن باشد. */
- .campaign-home .manager-mobile-header{display:flex;justify-content:flex-start;gap:12px;padding-bottom:10px;position:relative;z-index:73;pointer-events:none}
- .campaign-home .manager-mobile-header h2{font-size:20px}
- .manager-mobile-header button{min-width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;pointer-events:auto}
- .manager-layout .manager-sections{
-  display:grid;
-  position:fixed;
-  right:0;
-  top:0;
-  bottom:0;
-  width:min(280px,82vw);
-  height:100dvh;
-  z-index:72;
-  /* بدون این، ردیف‌های grid تا پرکردن ارتفاع کشیده می‌شوند و هر دکمه ~۲۴۵px می‌شود. */
-  align-content:start;
-  overflow-y:auto;
-  border-block:0;
-  border-right:0;
-  border-left:1px solid var(--rule);
-  border-radius:16px 0 0 16px;
-  box-shadow:-16px 0 40px #16342f30;
-  transform:translateX(105%);
-  visibility:hidden;
-  transition:transform .24s ease,visibility .24s;
- }
- .manager-layout .manager-sections.open{
-  transform:translateX(0);
-  visibility:visible;
- }
- .manager-menu-backdrop{
-  position:fixed;
-  inset:0;
-  z-index:71;
-  display:none;
-  border:0;
-  background:#16342f66;
-  padding:0;
- }
- .manager-menu-backdrop.open{display:block}
-}
+@media(max-width:720px){.manager-layout{grid-template-columns:minmax(0,1fr)}.manager-sections{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.manager-sections button{text-align:center;padding:6px 2px;font-size:13px}}
 .campaign-home header {display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:16px}
 #campaignSearchToggle {margin-inline-start:auto;width:44px;height:44px;padding:0;display:grid;place-items:center}
 #campaignSearch {box-sizing:border-box;width:100%;margin-top:12px;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:12px;font:inherit}
@@ -604,7 +562,8 @@ body[data-role="central"] .main>.content{width:100%;max-width:none;margin:0;padd
 <script src="student-settings.js"></script>
 <script>
 'use strict';
-const STORE='PosterSazInteractiveV2StudentCinema';
+const localRuntime=window.posterLocal;
+const STORE=localRuntime?'PosterSazLocalMvp':'PosterSazInteractiveV2StudentCinema';
 const SAMPLE_CAMPAIGNS=[
 {id:'number7',title:'شماره ۷؛ نوبت توئه',description:'از رؤیاهای بزرگت بگو؛ یک جمله مخصوص خودت بنویس، کارت تصویری بساز و با دوستانت در شاد به اشتراک بگذار.',type:'مناسبتی',emoji:'⭐',color1:'#153526',color2:'#dfff69',goal:1000000,base:182540,teams:[],defaultText:'من برای رسیدن به رؤیام ادامه می‌دم.',enabled:true},
 {id:'derby',title:'شور شهرآورد',description:'یک رقابت رنگارنگ؛ پوستر هواداری تیم محبوبت را بساز و با دوستانت به اشتراک بگذار.',type:'رقابتی',emoji:'⚽',color1:'#4534bc',color2:'#e64a75',goal:1000000,base:472850,teams:['سرخ','آبی'],defaultText:'من طرفدار شور و هیجانم!',enabled:true},
@@ -632,16 +591,30 @@ if(publishedSettings?.revision&&Array.isArray(publishedSettings.campaigns)&&publ
  }
  state.settingsRevision=publishedSettings.revision;
 }
-let role=(new URLSearchParams(location.search).get('role')||'student'),view='studio',photoImage=null,posterVariant='purple',toastTimer,recording=false,searchTerm='',feedExpandedComment=null;
+function fromServer(row){
+ const entry=row.draft||row.campaign;
+ return {...SAMPLE_CAMPAIGNS[0],...entry.settings,title:entry.title,
+  id:entry.settings?.id||'camp'+row.id,serverId:row.id,enabled:true,
+  lifecycle:row.ended?'ended':row.paused?'paused':row.isPublished||row.campaign?'active':'draft',
+  localCounts:{posters:row.posters||0,participants:row.participants||0}};
+}
+if(localRuntime){
+ state.campaigns=localRuntime.mode==='admin'?localRuntime.campaigns.map(fromServer):
+  localRuntime.mode==='student'?[fromServer(localRuntime)]:[];
+ state.selectedCampaign=state.campaigns[0]?.id;
+ state.posts=[];
+}
+let role=(localRuntime?(localRuntime.mode==='admin'?'central':'student'):new URLSearchParams(location.search).get('role')||'student'),view='studio',photoImage=null,posterVariant='purple',toastTimer,recording=false,searchTerm='',feedExpandedComment=null;
 if(!['student','central'].includes(role))role='student';
 const accessStore=STORE+'-organizer-accounts';
 const routeParams=new URLSearchParams(location.search);
-const requestedCampaign=routeParams.get('campaign');
+const requestedCampaign=localRuntime?.mode==='student'?state.selectedCampaign:routeParams.get('campaign');
 const studentPreview=routeParams.get('preview')==='1';
 const newCampaignPreviewKey=STORE+'-new-campaign-preview';
 if(studentPreview&&routeParams.get('managed')==='1'&&!state.campaigns.some(c=>c.id===requestedCampaign)){
  try{
-  const draft=JSON.parse(sessionStorage.getItem(newCampaignPreviewKey));
+  const fromAdmin=localRuntime?.mode==='preview'&&parent!==window ? parent.posterAdminPreview : null;
+  const draft=fromAdmin||JSON.parse(sessionStorage.getItem(newCampaignPreviewKey));
   if(draft?.id===requestedCampaign)state.campaigns.push(draft);
  }catch{}
 }
@@ -652,7 +625,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
 const money=n=>fmt(n)+' تومان';
-const getCamp=id=>state.campaigns.find(c=>c.id===id)||state.campaigns[0];
+const getCamp=id=>state.campaigns.find(c=>c.id===id)||state.campaigns[0]||SAMPLE_CAMPAIGNS[0];
 const countMade=id=>state.posts.filter(p=>p.campaignId===id).length-SAMPLE_POSTS.filter(p=>p.campaignId===id).length;
 const campTotal=c=>(c.base||0)+Math.max(0,countMade(c.id));
 const campaignHTML=c=>`<article class="campaign card"><div class="camp-visual" style="background:linear-gradient(135deg,${esc(c.color1)},${esc(c.color2)})"><span class="tag-over">${esc(c.type)}</span><span class="camp-art-emoji">${esc(c.emoji||'✨')}</span></div><div class="camp-body"><h4>${esc(c.title)}</h4><p>${esc(c.description)}</p><div class="camp-progress-row"><span>${fmt(campTotal(c))} مشارکت</span><span>هدف: ${fmt(c.goal)}</span></div><div class="progress"><span style="width:${Math.min(100,(campTotal(c)/Math.max(1,c.goal))*100)}%"></span></div><div class="camp-footer"><small>● فعال · ${c.teams?.length?'رقابت گروهی':'پویش مشارکتی'}</small><button class="btn btn-soft btn-sm" data-action="join" data-id="${esc(c.id)}">ساخت پوستر ←</button></div></div></article>`;
@@ -679,6 +652,13 @@ function readCampaignAnalytics(c){
  try{return JSON.parse(localStorage.getItem(STORE+'-analytics-'+c.id))||{started:false,clicks:{}}}
  catch{return {started:false,clicks:{}}}
 }
+function recordLocalEvent(c,kind,label){
+ if(localRuntime?.mode!=='student'||studentPreview||!c?.serverId)return;
+ fetch('/api/campaigns/'+c.serverId+'/events/'+crypto.randomUUID(),{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({kind,label:label.slice(0,140)}),keepalive:true,
+ }).catch(()=>{});
+}
 function trackStudentClick(event){
  if(role!=='student'||studentPreview)return;
  const button=event.target.closest('button');
@@ -692,14 +672,26 @@ function trackStudentClick(event){
   d.nav?'nav:'+d.nav:
   d.action?'action:'+d.action+':'+(d.id||''):'');
  if(!key)return;
- const data=readCampaignAnalytics(c),entry=data.clicks[key];
  const buttonLabel=button.getAttribute('aria-label')||button.textContent.trim().replace(/\s+/g,' ')||key;
  const label=(key.startsWith('quiz-')||key.startsWith('answer:'))?'سؤال '+fmt(guidedQuizFor(c.id).step+1)+' · '+buttonLabel:buttonLabel;
+ if(localRuntime?.mode==='student'){
+  const group=key.startsWith('card:')?'card':key.startsWith('color:')?'color':key.startsWith('answer:')?'ans':
+   (button.closest('.ss-result-edge')&&key!=='action:save-image:')?'out':null;
+  if(group){
+   const answer=group==='ans'&&button.querySelector('strong')?.textContent.trim();
+   recordLocalEvent(c,group,answer?'سؤال '+fmt(guidedQuizFor(c.id).step+1)+' · '+answer:label);
+  }
+  return;
+ }
+ const data=readCampaignAnalytics(c),entry=data.clicks[key];
  data.clicks[key]={count:(entry?.count||0)+1,label};
  if(button.id==='gq-start'||(studentStudioPage===0&&d.ssPage==='1'))data.started=true;
  try{localStorage.setItem(STORE+'-analytics-'+c.id,JSON.stringify(data))}catch{}
 }
 function campaignAnalyticsHTML(c){
+ if(localRuntime&&c.localCounts){
+  return `<header><h3>${esc(c.title)}</h3></header><dl class="manager-summary"><div><dt>پوستر ثبت‌شده</dt><dd>${fmt(c.localCounts.posters)}</dd></div><div><dt>شرکت‌کنندهٔ یکتا</dt><dd>${fmt(c.localCounts.participants)}</dd></div></dl>`;
+ }
  const data=readCampaignAnalytics(c);
  const {total}=posterStats(state.posts.filter(post=>post.campaignId===c.id));
  const defaults={
@@ -764,6 +756,7 @@ function bindClickStats(){
  filter();
 }
 function campaignPosterCount(c){
+ if(localRuntime&&c.localCounts)return c.localCounts.posters;
  const submitted=state.posts.filter(post=>post.campaignId===c.id&&!/^s\d+$/.test(post.id)).length;
  return submitted+(Number(readCampaignAnalytics(c).generatedPosters)||0);
 }
@@ -772,9 +765,41 @@ function campaignPosterLabel(c){
  return !label||label==='شرکت‌کننده در این پویش'?'پوستر ساخته‌شده در این پویش':label;
 }
 const generatedPosterVersions=new Map();
+const pendingLocalResults=new Map();
+function recordLocalPoster(c,version){
+ let visitor=localStorage.getItem(STORE+'-visitor');
+ if(!visitor){visitor=crypto.randomUUID();localStorage.setItem(STORE+'-visitor',visitor)}
+ const key=c.serverId+':'+version;
+ const pending=pendingLocalResults.get(key)||{id:crypto.randomUUID(),inFlight:false,done:false};
+ if(pending.inFlight||pending.done)return;
+ pendingLocalResults.set(key,pending);
+ pending.inFlight=true;
+ let thumbnail;
+ try{
+  const canvas=$('posterCanvas');
+  if(canvas){
+   const thumb=document.createElement('canvas');
+   thumb.width=240;thumb.height=320;
+   thumb.getContext('2d').drawImage(canvas,0,0,240,320);
+   const preview=thumb.toDataURL('image/webp',.65);
+   if(preview.length<=90000)thumbnail=preview;
+  }
+ }catch{}
+ fetch('/api/campaigns/'+c.serverId+'/results/'+visitor+'/'+pending.id,{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({thumbnail}),
+ })
+  .then(response=>{if(!response.ok)throw Error();return response.json()})
+  .then(data=>{
+   pending.done=true;c.localCounts.participants=data.participants;
+   document.querySelectorAll('.campaign-participants strong').forEach(el=>el.textContent=fmt(data.participants));
+  })
+  .catch(()=>toast('ثبت پوستر انجام نشد. برای تلاش دوباره به مرحلهٔ طراحی برگرد.'))
+  .finally(()=>{pending.inFlight=false});
+}
 function recordGeneratedPoster(c){
  if(studentPreview)return;
  const version=JSON.stringify([$('studioText')?.value.trim(),$('studioName')?.value.trim(),$('studioTeam')?.value,studentTheme,studentAccent]);
+ if(localRuntime?.mode==='student'){recordLocalPoster(c,version);return}
  const versions=generatedPosterVersions.get(c.id)||new Set();
  if(versions.has(version))return;
  const data=readCampaignAnalytics(c);
@@ -787,6 +812,9 @@ function recordGeneratedPoster(c){
 }
 function campaignParticipantsHTML(c){
  if(c.studentContent?.counter===false)return '';
+ if(localRuntime?.mode==='student'){
+  return `<footer class="campaign-participants"><strong>${fmt(c.localCounts.participants)}</strong><span>شرکت‌کننده در این پویش</span></footer>`;
+ }
  const total=campaignPosterCount(c);
  return `<footer class="campaign-participants"><strong>${fmt(total)}</strong><span>${esc(campaignPosterLabel(c))}</span><small>${studentCopy(c,'counterNote')}</small></footer>`;
 }
@@ -848,6 +876,7 @@ function eligibleCampaigns(){
 function roleAllowedViews(){
   if(role==='central')return ['permissions'];
   if(!eligibleCampaigns().length||state.campaigns.some(c=>c.id===requestedCampaign&&!studentCanOpen(c)))return [];
+ if(localRuntime)return ['studio'];
   const r=rulesFor(state.selectedCampaign).student;
   return ['studio','invites','leaderboard'].filter(v=>r[v]);
 }
@@ -891,9 +920,14 @@ const DEFAULT_COLORS=[['#dfff69','سبز نئونی'],['#f7c270','طلایی'],[
 function contentValue(c,key,fallback=''){return c.studentContent?.[key]||fallback}
 function paletteFor(c){return DEFAULT_COLORS.map(([color,label],i)=>[contentValue(c,'color'+i,color),contentValue(c,'colorLabel'+i,label)])}
 function cardsFor(c){
+ const cards=c.studentContent?.editorCards;
+ if(cards?.length)return Object.fromEntries(cards.map((card,i)=>['card'+i,{
+  ...card,starter:'جملهٔ من برای این پویش…',
+ }]));
  return Object.fromEntries(Object.entries(STUDENT_THEMES).map(([key,card])=>[key,{...card,label:contentValue(c,key+'Label',card.label),image:contentValue(c,key+'Image',card.image),starter:contentValue(c,key+'Starter',card.starter)}]));
 }
 function questionFor(c,i){
+ if(c.studentContent?.editorQuestions)return c.studentContent.editorQuestions[i];
  const q=GUIDED_QUESTIONS[i],key='q'+i;
  const title=i===0&&studentCampaignArt(c)?'از داستان شماره ۷ رونالدو، کدوم پیام به دلت نزدیک‌تره؟':q.title;
  return {...q,title:contentValue(c,key,title),hint:contentValue(c,key+'Hint',q.hint),options:q.options.map((o,j)=>({...o,label:contentValue(c,key+'Label'+j,o.label),sub:contentValue(c,key+'Sub'+j,o.sub),emoji:contentValue(c,key+'Emoji'+j,o.emoji)}))};
@@ -956,7 +990,8 @@ const STUDENT_COLORS={
 };
 function designColor(c,key){const value=contentValue(c,key);return /^#[0-9a-f]{6}$/i.test(value)?value:STUDENT_COLORS[key][1]}
 function studentStyle(c){
- return ['uiAccent','uiBackground','uiText','resultButton'].map(key=>'--'+key+':'+designColor(c,key)).join(';');
+ const tint=c.studentContent?.coverTint;
+ return (tint?'--campaign-cover-tint:'+tint+';':'')+['uiAccent','uiBackground','uiText','resultButton'].map(key=>'--'+key+':'+designColor(c,key)).join(';');
 }
 function studentCover(c,key,defaultArt){
  const photo=contentValue(c,key+'Photo');
@@ -1074,6 +1109,7 @@ function exportStudentSettings(){
  const a=document.createElement('a');a.href=url;a.download='student-settings.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function questionOrder(c){
+ if(c.studentContent?.editorQuestions)return c.studentContent.editorQuestions.map((_,i)=>i);
  const all=GUIDED_QUESTIONS.map((_,i)=>i);
  const order=c.studentContent?.questionOrder;
  return Array.isArray(order)?[...new Set(order.filter(i=>all.includes(i)))]:all;
@@ -1096,7 +1132,36 @@ function campaignCardCover(c){
  return '<span class="campaign-cover empty-cover" aria-hidden="true">'+esc(c.emoji||'✦')+'</span>';
 }
 let managerSection='campaigns';
-const managerSections={overview:'نمای کلی',campaigns:'پویش‌ها',users:'مدیریت کاربران'};
+const managerSections=localRuntime?{overview:'نمای کلی',campaigns:'پویش‌ها'}:{overview:'نمای کلی',campaigns:'پویش‌ها',users:'مدیریت کاربران'};
+const pendingCampaignSaves=new WeakSet();
+async function localCampaignRequest(path,method,body){
+ const response=await fetch('/api/admin/campaigns'+path,{
+  method,headers:{Authorization:'Bearer '+localRuntime.token,'Content-Type':'application/json'},
+  body:body?JSON.stringify(body):undefined
+ });
+ if(!response.ok)throw Error('ذخیره در سرور انجام نشد');
+ return response.json();
+}
+async function storeLocalCampaign(c,draft,transition){
+ if(pendingCampaignSaves.has(c))return false;
+ pendingCampaignSaves.add(c);
+ try{
+  const {serverId,localCounts,...settings}=draft;
+  const body={title:settings.title,template:'student-studio',settings};
+  if(!c.serverId){
+   const saved=await localCampaignRequest('','POST',body);
+   c.serverId=draft.serverId=saved.id;
+   c.localCounts=draft.localCounts={posters:0,participants:0};
+   if(!transition)return true;
+  }
+  const path='/'+c.serverId;
+  if(transition==='ended')await localCampaignRequest(path+'/end','POST');
+  else if(transition==='active')await localCampaignRequest(path+'/publish','POST',body);
+  else await localCampaignRequest(path,'PUT',body);
+  return true;
+ }catch(error){toast(error.message||'ارتباط با سرور برقرار نشد');return false}
+ finally{pendingCampaignSaves.delete(c)}
+}
 function campaignHome(){
  const panel=$('view-permissions'),list=state.campaigns;
  panel.onclick=null;
@@ -1106,64 +1171,16 @@ function campaignHome(){
   renderCampaignEditor($('managerContent'),selected);
   return;
  }
- panel.innerHTML=`<div class="campaign-home manager-layout">
- <header class="manager-mobile-header">
-  <button type="button" class="btn btn-ghost" id="managerMenuToggle" aria-label="منوی مدیریت" aria-expanded="false" aria-controls="managerSections"><span aria-hidden="true">☰</span></button>
-  <h2>پوسترساز</h2>
- </header>
- <nav id="managerSections" class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav>
- <button type="button" class="manager-menu-backdrop" id="managerMenuBackdrop" aria-label="بستن منوی مدیریت" tabindex="-1"></button>
- <div id="managerContent"></div></div>`;
- const nav=$('managerSections'),content=$('managerContent'),menuToggle=$('managerMenuToggle'),backdrop=$('managerMenuBackdrop');
- const mobileManagerMenu=window.matchMedia('(max-width:720px)');
- const closeManagerMenu=()=>{
-  menuToggle.setAttribute('aria-expanded','false');
-  menuToggle.setAttribute('aria-label','منوی مدیریت');
-  nav.classList.remove('open');
-  backdrop.classList.remove('open');
-  // بستن منو باید inert را برگرداند تا آیتم‌های پشت backdrop غیرفعال شوند.
-  if(mobileManagerMenu.matches){nav.setAttribute('aria-hidden','true');nav.setAttribute('inert','')}
- };
- const openManagerMenu=()=>{
-  menuToggle.setAttribute('aria-expanded','true');
-  menuToggle.setAttribute('aria-label','بستن منوی مدیریت');
-  nav.classList.add('open');
-  backdrop.classList.add('open');
-  nav.removeAttribute('aria-hidden');
-  // باز کردن منو باید inert را بردارد وگرنه هیچ آیتمی کلیک یا فوکوس نمی‌شود.
-  nav.removeAttribute('inert');
- };
- const syncManagerMenu=()=>{
-  if(mobileManagerMenu.matches){
-   const isOpen=menuToggle.getAttribute('aria-expanded')==='true';
-   if(isOpen)openManagerMenu();else closeManagerMenu();
-  }else{
-   menuToggle.setAttribute('aria-expanded','false');
-   nav.removeAttribute('aria-hidden');
-   nav.removeAttribute('inert');
-   nav.classList.remove('open');
-   backdrop.classList.remove('open');
-  }
- };
- menuToggle.onclick=()=>menuToggle.getAttribute('aria-expanded')==='true'?closeManagerMenu():openManagerMenu();
- backdrop.onclick=closeManagerMenu;
- mobileManagerMenu.addEventListener?.('change',syncManagerMenu);
- syncManagerMenu();
- nav.parentElement.onkeydown=e=>{
-  if(e.key!=='Escape'||menuToggle.getAttribute('aria-expanded')!=='true'||!menuToggle.offsetWidth)return;
-  closeManagerMenu();
-  menuToggle.focus();
- };
+ panel.innerHTML=`<div class="campaign-home manager-layout"><nav class="manager-sections" aria-label="ناوبری مدیریت">${Object.entries(managerSections).map(([key,label])=>`<button type="button" data-manager-section="${key}" ${key===managerSection?'aria-current="page"':''}>${label}</button>`).join('')}</nav><div id="managerContent"></div></div>`;
+ const nav=panel.querySelector('.manager-sections'),content=$('managerContent');
  nav.onclick=e=>{
   const button=e.target.closest('[data-manager-section]');
   if(!button)return;
-  closeManagerMenu();
   closeCampaignEditor();managerSection=button.dataset.managerSection;campaignHome();
-  const menu=$('managerMenuToggle');
-  (menu.offsetWidth?menu:panel.querySelector('[aria-current="page"]')).focus({preventScroll:true});
+  panel.querySelector('[aria-current="page"]').focus({preventScroll:true});
  };
  if(managerSection==='overview'){
-  content.innerHTML=`<header><h2>نمای کلی</h2></header><dl class="manager-summary">${[['کل پویش‌ها',list.length],['پوسترهای ثبت‌شده یا ساخته‌شده در این مرورگر',list.reduce((sum,c)=>sum+campaignPosterCount(c),0)]].map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>`;
+  content.innerHTML=`<header><h2>نمای کلی</h2></header><dl class="manager-summary">${[['کل پویش‌ها',list.length],[localRuntime?'کل پوسترهای ثبت‌شده':'پوسترهای ثبت‌شده یا ساخته‌شده در این مرورگر',list.reduce((sum,c)=>sum+campaignPosterCount(c),0)]].map(([label,count])=>`<div><dt>${label}</dt><dd>${fmt(count)}</dd></div>`).join('')}</dl>`;
   return;
  }
  if(managerSection==='users'){renderManagerUsers(content,list);return}
@@ -1180,10 +1197,10 @@ function campaignHome(){
  ${[campaignHomeTab].map(status=>{
   const group=list.filter(c=>campaignStatus(c)===status);
   return `<section aria-label="${campaignLabels[status]}"><div class="campaign-tiles">${group.map(c=>`<article>
-   <button type="button" class="tile-open" data-design-campaign="${esc(c.id)}">${campaignCardCover(c)}<strong>${esc(c.title)}</strong><span>${fmt(campaignPosterCount(c))} مشارکت</span></button>
+   <button type="button" class="tile-open" data-design-campaign="${esc(c.id)}">${campaignCardCover(c)}<strong>${esc(c.title)}</strong><span>${fmt(campaignPosterCount(c))} ${localRuntime?'پوستر · '+fmt(c.localCounts?.participants||0)+' شرکت‌کننده':'مشارکت'}</span></button>
    <div>
    <button type="button" class="btn btn-soft" data-design-campaign="${esc(c.id)}">${status==='ended'?'گزارش':'ویرایش'}</button>
-   ${status==='draft'?`<button class="btn btn-primary" data-transition="active" data-id="${esc(c.id)}">انتشار</button>`:status==='active'?`<button class="btn btn-ghost" data-transition="ended" data-id="${esc(c.id)}">پایان پویش</button>`:''}<button type="button" class="btn btn-soft campaign-manage" data-camp-access="${esc(c.id)}">مدیریت</button></div></article>`).join('')||(term?'<p role="status">پویشی با این نام پیدا نشد.</p>':'<p>پویشی در این بخش وجود ندارد.</p>')}</div></section>`;
+   ${status==='draft'?`<button class="btn btn-primary" data-transition="active" data-id="${esc(c.id)}">انتشار</button>`:status==='active'?`<button class="btn btn-ghost" data-transition="ended" data-id="${esc(c.id)}">پایان پویش</button>`:''}${localRuntime?(status==='active'?`<a class="btn btn-soft" href="/c/${esc(c.serverId)}" target="_blank" rel="noopener">باز کردن پویش</a>`:''):`<button type="button" class="btn btn-soft campaign-manage" data-camp-access="${esc(c.id)}">مدیریت</button>`}</div></article>`).join('')||(term?'<p role="status">پویشی با این نام پیدا نشد.</p>':'<p>پویشی در این بخش وجود ندارد.</p>')}</div></section>`;
  }).join('')}</div>`;
  }
  function toggleSearch(){
@@ -1195,7 +1212,7 @@ function campaignHome(){
  search.oninput=()=>refresh(true);
  search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();toggleSearch()}};
  refresh();
- panel.onclick=e=>{
+ panel.onclick=async e=>{
   const tab=e.target.closest('[data-status-tab]');
   if(tab){campaignHomeTab=tab.dataset.statusTab;refresh();panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return}
   const design=e.target.closest('[data-design-campaign]');
@@ -1206,7 +1223,11 @@ function campaignHome(){
   if(change){
    const c=getCamp(change.dataset.id),next=change.dataset.transition;
    if(next==='ended'&&!confirm('پویش پایان یابد؟ پس از آن فقط گزارش قابل مشاهده است.'))return;
-   const previous={...c};c.lifecycle=next;c.enabled=true;
+    if(localRuntime){
+     if(!await storeLocalCampaign(c,c,next))return;
+     c.lifecycle=next;c.enabled=true;campaignHomeTab=next;campaignHome();return;
+    }
+    const previous={...c};c.lifecycle=next;c.enabled=true;
    if(!save()){Object.assign(c,previous);c.lifecycle=previous.lifecycle;return}
    campaignHomeTab=next;campaignHome();return;
   }
@@ -1220,10 +1241,11 @@ function renderCampaignEditor(container,c){
  }
  configCampaignId=c.id;
  const creating=c===newCampaign;
+ if(localRuntime)try{sessionStorage.setItem(newCampaignPreviewKey,JSON.stringify(c))}catch{}
  const fields=designSettings(c);
  const stages=managerStages(c);
  container.innerHTML=`
- <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><h2>${creating?'ایجاد پویش':'ویرایش پویش'}</h2><span id="configStatus" role="status">ذخیره در همین مرورگر</span><div><button type="button" id="flowPreviewToggle" class="btn btn-soft" aria-expanded="false" aria-controls="flowPreview">پیش‌نمایش</button><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">انتشار پویش</button>':''}<details class="config-export"><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div>
+ <header class="config-actions config-save" aria-label="عملیات ویرایش پویش"><h2>${creating?'ایجاد پویش':'ویرایش پویش'}</h2><span id="configStatus" role="status">${localRuntime?(c.serverId?'ذخیره شد':'پیش‌نویس ذخیره نشده'):'ذخیره در همین مرورگر'}</span><div><button type="button" id="flowPreviewToggle" class="btn btn-soft" aria-expanded="false" aria-controls="flowPreview">پیش‌نمایش</button><button type="button" id="returnHome" class="btn btn-ghost" aria-label="بازگشت به پویش‌ها"><span aria-hidden="true">→</span> بازگشت</button><button class="btn btn-primary" data-action="save-permissions">${campaignStatus(c)==='draft'?'ذخیره پیش‌نویس':'ذخیره تغییرات'}</button>${localRuntime||campaignStatus(c)==='draft'?'<button type="button" class="btn btn-soft" id="publishDesignedCampaign">'+(campaignStatus(c)==='draft'?'انتشار پویش':'انتشار تغییرات')+'</button>':''}<details class="config-export" ${localRuntime?'hidden':''}><summary>انتشار برای دانش‌آموزها</summary><div class="card"><p>فایل تنظیمات را بگیر و در ریشهٔ مخزن جایگزین کن.</p><button class="btn btn-ghost" id="exportStudentSettings">دانلود فایل تنظیمات</button></div></details></div>
   <nav class="manager-tabs campaign-steps" aria-label="مراحل ایجاد پویش">
    <button type="button" data-wizard-step="basics">۱. عنوان پویش</button>
    <button type="button" data-wizard-step="audience">۲. جامعهٔ هدف</button>
@@ -1261,7 +1283,7 @@ function renderCampaignEditor(container,c){
  <section class="card setting-panel config-page" data-config-page="output"><h3>خروجی پوستر</h3><div class="config-fields">${fields.output}</div></section>
  </div></div></div>`;
  bindCampaignImages(container);
- $('exportStudentSettings').onclick=()=>{if(saveCampaignDesign(c,container)){dirty=false;exportStudentSettings();if(creating)campaignHome()}};
+ $('exportStudentSettings').onclick=async()=>{if(await saveCampaignDesign(c,container)){dirty=false;exportStudentSettings();if(creating)campaignHome()}};
  const panel=container;
  $('returnHome').onclick=()=>{if(dirty&&!confirm('تغییرات ذخیره نشده‌اند. به پویش‌ها برگردیم؟'))return;closeCampaignEditor();campaignHome()};
  for(const field of panel.querySelectorAll('[data-art-file]')){
@@ -1312,7 +1334,11 @@ function renderCampaignEditor(container,c){
  const publicLink=new URL(/\/admin(?:\/index\.html|\/)?$/.test(location.pathname)?'../':'./',location.href);
  if(location.protocol==='file:')publicLink.pathname+='index.html';
  publicLink.searchParams.set('campaign',c.id);
- $('configPublicLink').href=publicLink.href;
+ const publicButton=$('configPublicLink');
+ if(localRuntime){
+  publicButton.hidden=campaignStatus(c)!=='active';
+  if(!publicButton.hidden)publicButton.href='/c/'+c.serverId;
+ }else publicButton.href=publicLink.href;
  publicLink.searchParams.set('preview','1');
  const frame=$('managerPreview'),stageSelect=$('previewStage');
  let currentStage=stages[0]?.[0],area='workspace',draftTimer;
@@ -1400,9 +1426,9 @@ function renderCampaignEditor(container,c){
   if(art)jump(art==='cover'?'intro':art==='quiz'?'q0':art==='poster'?'output':'design',art);
   dirty=true;$('configStatus').textContent='تغییرات ذخیره نشده';updatePreview();clearTimeout(draftTimer);draftTimer=setTimeout(sendDraft,120);
  };
- panel.querySelector('[data-action="save-permissions"]').onclick=e=>{
+ panel.querySelector('[data-action="save-permissions"]').onclick=async e=>{
   e.stopPropagation();
-  if(!saveCampaignDesign(c,container))return;
+  if(!await saveCampaignDesign(c,container))return;
   dirty=false;clearTimeout(draftTimer);
   if(creating){campaignHome();return}
   const next=managerStages(c);
@@ -1414,8 +1440,8 @@ function renderCampaignEditor(container,c){
   send({type:'manager-refresh',campaign:c});
  };
  const publish=$('publishDesignedCampaign');
- if(publish)publish.onclick=()=>{
-  if(!saveCampaignDesign(c,container,true))return;
+ if(publish)publish.onclick=async()=>{
+  if(!await saveCampaignDesign(c,container,true))return;
   clearTimeout(draftTimer);
   closeCampaignEditor();campaignHomeTab='active';campaignHome();
  };
@@ -1459,7 +1485,7 @@ function renderCampaignEditor(container,c){
  selectStage(currentStage);openArea('basics');
  updatePreview();
 }
-function saveCampaignDesign(c,panel,publish=false){
+async function saveCampaignDesign(c,panel,publish=false){
  if(panel.querySelector('[data-loading]')){toast('در حال آماده‌سازی تصویر کارت هستیم.');return false}
  const controls=[...panel.querySelectorAll('[data-content]')];
  for(const el of controls){
@@ -1470,11 +1496,13 @@ function saveCampaignDesign(c,panel,publish=false){
  }
  if(!controls.find(el=>el.dataset.content==='title').value.trim()){showConfigSection('basics');const input=controls.find(el=>el.dataset.content==='title');input.focus();toast('نام پویش را وارد کنید.');return false}
  const previous={...c};
- Object.assign(c,campaignDraft(c,panel));
+ const nextDraft=campaignDraft(c,panel);
+ if(localRuntime&&!await storeLocalCampaign(c,nextDraft,publish?'active':undefined))return false;
+ Object.assign(c,nextDraft);
  if(publish){c.lifecycle='active';c.enabled=true}
  const creating=c===newCampaign;
  if(creating)state.campaigns.push(c);
- if(!save()){
+ if(!localRuntime&&!save()){
   if(creating)state.campaigns.pop();
   Object.assign(c,previous);return false;
  }
@@ -1693,7 +1721,7 @@ function submitPoster(){
   return;
  }
  const c=getCamp(state.selectedCampaign),name=$('studioName')?.value.trim(),text=$('studioText')?.value.trim();if(!name||!text){toast('لطفاً نام نمایشی و متن پوستر را وارد کن.');return}const p={id:'p'+Date.now(),campaignId:c.id,authorId:LOCAL_POST_AUTHOR,author:name.slice(0,30),text:text.slice(0,110),team:($('studioTeam')?.disabled?'':$('studioTeam')?.value)||'',likes:0,comments:[],date:Date.now(),status:'pending',emoji:c.emoji};state.posts.unshift(p);state.userDisplay=name;save();toast('پوستر برای تأیید مدیریت مرکزی ثبت شد.');showModal(`<span class="pill pill-orange">در انتظار تأیید</span><h3>پوسترت ثبت شد! ✨</h3><p>محتوای تو در این نمونه ثبت شده و پس از تأیید مدیر مرکزی در فید نمایش داده می‌شود.</p><div class="row-flex">${role==='central'?'<button class="btn btn-primary" data-action="close-and-admin">بررسی در بک‌آفیس</button>':''}<button class="btn btn-ghost" data-action="close-modal">بستن</button></div>`)}
-function saveImage(){const canvas=$('posterCanvas');if(!canvas)return;const a=document.createElement('a');a.download='poster-saz-demo.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();toast(role==='student'?contentValue(getCamp(state.selectedCampaign),'downloadNotice',STUDENT_COPY.downloadNotice[2]):'نسخه نمونه PNG ذخیره شد.')}
+function saveImage(){const canvas=$('posterCanvas');if(!canvas)return;const a=document.createElement('a');a.download='poster-saz-demo.png';a.href=canvas.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();recordLocalEvent(getCamp(state.selectedCampaign),'download','دانلود پوستر');toast(role==='student'?contentValue(getCamp(state.selectedCampaign),'downloadNotice',STUDENT_COPY.downloadNotice[2]):'نسخه نمونه PNG ذخیره شد.')}
 async function recordVideo(){if(recording)return;const canvas=$('posterCanvas');if(!canvas?.captureStream||typeof MediaRecorder==='undefined'){toast('مرورگر تو ضبط ویدئوی Canvas را پشتیبانی نمی‌کند.');return}recording=true;const btn=$('videoBtn');if(btn){btn.disabled=true;btn.textContent='در حال ضبط ویدئو…'}let stream,rec;try{stream=canvas.captureStream(24);const preferred=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(s=>MediaRecorder.isTypeSupported(s));rec=new MediaRecorder(stream,preferred?{mimeType:preferred}:undefined);const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'}),u=URL.createObjectURL(blob);const el=$('videoResult');if(el)el.innerHTML=`<a class="btn btn-primary btn-sm" id="videoLink" download="poster-saz-demo.webm">↓ دریافت ویدئوی آزمایشی WebM</a>`;const l=$('videoLink');if(l)l.href=u;stream.getTracks().forEach(t=>t.stop());drawPoster();recording=false;if(btn){btn.disabled=false;btn.textContent='▶ ساخت ویدئوی ۵ ثانیه‌ای'}toast('ویدئوی آزمایشی آماده شد.')};rec.start();let start=performance.now();function frame(t){if(!recording)return;const elapsed=(t-start)/1000;drawPoster(elapsed/5);if(elapsed<5)requestAnimationFrame(frame);else rec.stop()}requestAnimationFrame(frame)}catch(e){recording=false;stream?.getTracks().forEach(t=>t.stop());if(btn){btn.disabled=false;btn.textContent='▶ ساخت ویدئوی ۵ ثانیه‌ای'}toast('ساخت ویدئو در این مرورگر ممکن نشد.')}}
 function startCampaignDesign(){
  closeCampaignEditor();
@@ -1703,7 +1731,7 @@ function startCampaignDesign(){
  managerSection='campaigns';
  campaignHome();
 }
-function action(a,el){const id=el.dataset.id;if(role!=='central'&&['reset-data','confirm-reset','new-campaign','approve','reject','draw-lottery','show-invoice','close-and-admin'].includes(a)){toast('این عملیات فقط برای مدیریت مرکزی فعال است.');return}if(role==='student'&&!['submit-poster','reset-form','color','save-image','make-video','share-demo','copy-invite','simulate-invite','simulate-special','close-modal','like','toggle-comments','comment','join'].includes(a)){toast('این عملیات برای دانش‌آموز فعال نیست.');return}switch(a){case 'reset-data':showModal(`<h3>بازنشانی نمونه</h3><p>تمام تغییرات، کامنت‌ها، پوسترهای جدید و امتیازهای آزمایشی این مرورگر پاک می‌شوند.</p><div class="row-flex"><button class="btn btn-red" data-action="confirm-reset">بازنشانی</button><button class="btn btn-ghost" data-action="close-modal">انصراف</button></div>`);break;case 'confirm-reset':state=defaultState();save();closeModal();navigate('overview');toast('نمونه بازنشانی شد.');break;case 'join':state.selectedCampaign=id;state.selectedTeam=getCamp(id).teams?.[0]||'';save();navigate('studio');break;case 'color':posterVariant=el.dataset.value;document.querySelectorAll('.color-option').forEach(x=>x.classList.toggle('selected',x===el));drawPoster();break;case 'reset-form':photoImage=null;renderStudio();break;case 'submit-poster':submitPoster();break;case 'save-image':saveImage();break;case 'make-video':recordVideo();break;case 'share-demo':{const c=getCamp(state.selectedCampaign);showModal(`<h3>${studentCopy(c,"shareTitle")}</h3><p>${studentCopy(c,"shareBody")}</p><div class="alert">${studentCopy(c,"shareNotice")}</div><button class="btn btn-primary" data-action="close-modal">${studentCopy(c,"shareOk")}</button>`);break}case 'like':{const p=state.posts.find(x=>x.id===id);if(!p)return;const i=state.likesByMe.indexOf(id);if(i>=0){state.likesByMe.splice(i,1);p.likes=Math.max(0,p.likes-1)}else{state.likesByMe.push(id);p.likes++}save();renderFeedCards();break}case 'toggle-comments':feedExpandedComment=feedExpandedComment===id?null:id;renderFeedCards();break;case 'comment':{const p=state.posts.find(x=>x.id===id),inp=$('comment-'+id);if(!p||!inp?.value.trim())return;p.comments.push({by:'کاربر نمونه',text:inp.value.trim().slice(0,140)});save();renderFeedCards();toast('دیدگاه در این نمونه ثبت شد؛ در محصول واقعی نظارت محتوا لازم است.');break}case 'copy-invite':navigator.clipboard?.writeText($('inviteCode').value).then(()=>toast('شناسه دعوت کپی شد.')).catch(()=>fallbackCopy());if(!navigator.clipboard)fallbackCopy();break;case 'simulate-invite':case 'simulate-special':{const ir=rulesFor(state.selectedCampaign).invites;const special=a==='simulate-special';if(role==='student'&&((special&&!ir.special)||(!special&&!ir.normal))){toast('این نوع دعوت برای این رویداد غیرفعال شده است.');return}state.demoInvites??={};const used=state.demoInvites[state.selectedCampaign]||0;if(role==='student'&&used>=ir.maxInvites){toast('سقف دعوت این رویداد تکمیل شده است.');return}state.demoInvites[state.selectedCampaign]=used+1;let p=state.leaders.find(x=>x.name==='کاربر نمونه');if(!p){p={name:'کاربر نمونه',invites:0,score:0};state.leaders.push(p)}p.invites++;p.score+=special?ir.specialPoints:ir.normalPoints;state.sentDemo++;save();renderInvites();toast(a==='simulate-special'?'دعوت ویژه آزمایشی ثبت شد.':'دعوت موفق آزمایشی ثبت شد.');break}case 'draw-lottery':{if(role!=='central')return;const eligible=state.leaders.filter(p=>p.invites>=3);if(!eligible.length){toast('هنوز فرد واجد شرایطی وجود ندارد.');return}const picked=eligible[Math.floor(Math.random()*eligible.length)];$('lotteryResult').innerHTML=`<div class="lottery-winner">🎉 برنده آزمایشی: ${esc(picked.name)} 🎉</div>`;toast('انتخاب نمایشی انجام شد؛ این نتیجه معتبر حقوقی نیست.');break}case 'approve':case 'reject':{if(role!=='central')return;const p=state.posts.find(x=>x.id===id);if(!p)return;p.status=a==='approve'?'approved':'rejected';save();renderAdmin();toast(a==='approve'?'محتوا تأیید و در فید قابل مشاهده شد.':'محتوا رد شد.');break}case 'new-campaign':startCampaignDesign();break;case 'show-invoice':{let n=state.posts.filter(p=>!p.id.startsWith('s')).length;showModal(`<span class="pill pill-grey">غیررسمی / صرفاً نمایشی</span><h3>صورتحساب نمونه</h3><div class="meter-line"><span>تعداد تولیدهای جدید</span><strong>${fmt(n)}</strong></div><div class="meter-line"><span>تعرفه هر تولید</span><strong>${money(state.unitPrice)}</strong></div><div class="divider"></div><div class="meter-line"><strong>جمع هزینه آزمایشی</strong><strong>${money(n*state.unitPrice)}</strong></div><p class="muted" style="font-size:11px">این سند فاکتور واقعی یا مبنای پرداخت نیست.</p><button class="btn btn-primary" data-action="close-modal">بستن</button>`);break}case 'close-modal':closeModal();break;case 'close-and-admin':closeModal();navigate('permissions');break}}
+function action(a,el){const id=el.dataset.id;if(role!=='central'&&['reset-data','confirm-reset','new-campaign','approve','reject','draw-lottery','show-invoice','close-and-admin'].includes(a)){toast('این عملیات فقط برای مدیریت مرکزی فعال است.');return}if(role==='student'&&!['submit-poster','reset-form','color','save-image','make-video','share-demo','copy-invite','simulate-invite','simulate-special','close-modal','like','toggle-comments','comment','join'].includes(a)){toast('این عملیات برای دانش‌آموز فعال نیست.');return}switch(a){case 'reset-data':showModal(`<h3>بازنشانی نمونه</h3><p>تمام تغییرات، کامنت‌ها، پوسترهای جدید و امتیازهای آزمایشی این مرورگر پاک می‌شوند.</p><div class="row-flex"><button class="btn btn-red" data-action="confirm-reset">بازنشانی</button><button class="btn btn-ghost" data-action="close-modal">انصراف</button></div>`);break;case 'confirm-reset':state=defaultState();save();closeModal();navigate('overview');toast('نمونه بازنشانی شد.');break;case 'join':state.selectedCampaign=id;state.selectedTeam=getCamp(id).teams?.[0]||'';save();navigate('studio');break;case 'color':posterVariant=el.dataset.value;document.querySelectorAll('.color-option').forEach(x=>x.classList.toggle('selected',x===el));drawPoster();break;case 'reset-form':photoImage=null;renderStudio();break;case 'submit-poster':submitPoster();break;case 'save-image':saveImage();break;case 'make-video':recordVideo();break;case 'share-demo':{if(localRuntime?.mode==='student'){navigator.clipboard.writeText(location.href).then(()=>toast('لینک این پویش محلی کپی شد.')).catch(()=>toast('لینک را از نوار آدرس کپی کن.'));break}const c=getCamp(state.selectedCampaign);showModal(`<h3>${studentCopy(c,"shareTitle")}</h3><p>${studentCopy(c,"shareBody")}</p><div class="alert">${studentCopy(c,"shareNotice")}</div><button class="btn btn-primary" data-action="close-modal">${studentCopy(c,"shareOk")}</button>`);break}case 'like':{const p=state.posts.find(x=>x.id===id);if(!p)return;const i=state.likesByMe.indexOf(id);if(i>=0){state.likesByMe.splice(i,1);p.likes=Math.max(0,p.likes-1)}else{state.likesByMe.push(id);p.likes++}save();renderFeedCards();break}case 'toggle-comments':feedExpandedComment=feedExpandedComment===id?null:id;renderFeedCards();break;case 'comment':{const p=state.posts.find(x=>x.id===id),inp=$('comment-'+id);if(!p||!inp?.value.trim())return;p.comments.push({by:'کاربر نمونه',text:inp.value.trim().slice(0,140)});save();renderFeedCards();toast('دیدگاه در این نمونه ثبت شد؛ در محصول واقعی نظارت محتوا لازم است.');break}case 'copy-invite':navigator.clipboard?.writeText($('inviteCode').value).then(()=>toast('شناسه دعوت کپی شد.')).catch(()=>fallbackCopy());if(!navigator.clipboard)fallbackCopy();break;case 'simulate-invite':case 'simulate-special':{const ir=rulesFor(state.selectedCampaign).invites;const special=a==='simulate-special';if(role==='student'&&((special&&!ir.special)||(!special&&!ir.normal))){toast('این نوع دعوت برای این رویداد غیرفعال شده است.');return}state.demoInvites??={};const used=state.demoInvites[state.selectedCampaign]||0;if(role==='student'&&used>=ir.maxInvites){toast('سقف دعوت این رویداد تکمیل شده است.');return}state.demoInvites[state.selectedCampaign]=used+1;let p=state.leaders.find(x=>x.name==='کاربر نمونه');if(!p){p={name:'کاربر نمونه',invites:0,score:0};state.leaders.push(p)}p.invites++;p.score+=special?ir.specialPoints:ir.normalPoints;state.sentDemo++;save();renderInvites();toast(a==='simulate-special'?'دعوت ویژه آزمایشی ثبت شد.':'دعوت موفق آزمایشی ثبت شد.');break}case 'draw-lottery':{if(role!=='central')return;const eligible=state.leaders.filter(p=>p.invites>=3);if(!eligible.length){toast('هنوز فرد واجد شرایطی وجود ندارد.');return}const picked=eligible[Math.floor(Math.random()*eligible.length)];$('lotteryResult').innerHTML=`<div class="lottery-winner">🎉 برنده آزمایشی: ${esc(picked.name)} 🎉</div>`;toast('انتخاب نمایشی انجام شد؛ این نتیجه معتبر حقوقی نیست.');break}case 'approve':case 'reject':{if(role!=='central')return;const p=state.posts.find(x=>x.id===id);if(!p)return;p.status=a==='approve'?'approved':'rejected';save();renderAdmin();toast(a==='approve'?'محتوا تأیید و در فید قابل مشاهده شد.':'محتوا رد شد.');break}case 'new-campaign':startCampaignDesign();break;case 'show-invoice':{let n=state.posts.filter(p=>!p.id.startsWith('s')).length;showModal(`<span class="pill pill-grey">غیررسمی / صرفاً نمایشی</span><h3>صورتحساب نمونه</h3><div class="meter-line"><span>تعداد تولیدهای جدید</span><strong>${fmt(n)}</strong></div><div class="meter-line"><span>تعرفه هر تولید</span><strong>${money(state.unitPrice)}</strong></div><div class="divider"></div><div class="meter-line"><strong>جمع هزینه آزمایشی</strong><strong>${money(n*state.unitPrice)}</strong></div><p class="muted" style="font-size:11px">این سند فاکتور واقعی یا مبنای پرداخت نیست.</p><button class="btn btn-primary" data-action="close-modal">بستن</button>`);break}case 'close-modal':closeModal();break;case 'close-and-admin':closeModal();navigate('permissions');break}}
 function fallbackCopy(){let el=$('inviteCode');el.select();try{document.execCommand('copy');toast('شناسه دعوت کپی شد.')}catch{toast('شناسه را به‌صورت دستی کپی کن.')}}
 
 /* Optional per-campaign student warm-up: five short questions and rule-based prompts.
@@ -1753,6 +1781,7 @@ const QUIZ_MOTIVATIONS={
 const QUIZ_MESSAGES={persist:'تسلیم نشو',dreambig:'بزرگ رؤیا ببین',together:'با هم قوی‌تریم',today:'از همین امروز شروع کن'};
 const QUIZ_THEMES={never:'ادامه دادن در روزهای سخت',dream:'جسارتِ رؤیاهای بزرگ',team:'قدرتِ با هم بودن',brave:'شجاعتِ شروع کردن'};
 function createGuidedSuggestions(answers,c){
+ if(c.studentContent?.editorSuggestions)return c.studentContent.editorSuggestions;
  const [theme,area,motivation,tone,message]=answers;
  const goal=QUIZ_GOALS[area]||QUIZ_GOALS.sport;
  const support=QUIZ_MOTIVATIONS[motivation]||QUIZ_MOTIVATIONS.effort;
@@ -1795,6 +1824,7 @@ function renderStudentGuidedQuiz(c){
   </section></div>`;
   $('gq-start')?.addEventListener('click',()=>{
    q.introSeen=true;
+   recordLocalEvent(c,'start','شروع ساخت');
    renderStudentGuidedQuiz(c);
    window.scrollTo({top:0,behavior:'instant'});
   });
@@ -1835,6 +1865,7 @@ function renderStudentGuidedQuiz(c){
  $('gq-next')?.addEventListener('click',()=>{
   if(!q.answers[order[q.step]])return;
   q.step++;
+  if(q.step===order.length)recordLocalEvent(c,'questions','پاسخ سؤال‌ها');
   q.suggestions=[];
   renderStudentGuidedQuiz(c);
   window.scrollTo({top:0,behavior:'instant'});
@@ -1873,7 +1904,10 @@ function renderStudentStudio(){
  const c=getCamp(state.selectedCampaign),p=rulesFor(c).studio;
  if(p.showText && p.guidedQuestions && !guidedQuizFor(c.id).finished){renderStudentGuidedQuiz(c);return}
  const isSeven=studentCampaignArt(c);
- const cardsById=cardsFor(c),theme=cardsById[studentTheme]||cardsById.never;
+ const cardsById=cardsFor(c);
+ const keys=Object.keys(cardsById);
+ if(!cardsById[studentTheme])studentTheme=keys[c.studentContent?.defaultCard]||keys[0];
+ const theme=cardsById[studentTheme];
  const palette=paletteFor(c);if(!palette.some(([color])=>color===studentAccent)||!p.allowColors)studentAccent=palette[0][0];
  const heroTitle=isSeven?'شماره ۷؛<em>نوبت توئه.</em>':`${esc(c.title)}<em>داستان تو، تصویر تو.</em>`;
  const coverArt=studentCover(c,'cover',isSeven?'legacy':'');
@@ -1902,7 +1936,7 @@ function renderStudentStudio(){
   </div>
   <div class="ss-wizard-screen" data-ss-screen="2">
    <div class="ss-wizard-page ss-design-page">${progress(2,studentCopy(c,'designTitle'))}
-    ${campaignHasCards(c)?`<fieldset class="ss-card-picker"><legend class="ss-label">${studentCopy(c,"cardsLabel",isSeven?"کارت رونالدو":"کارت پوستر")}</legend><div class="ss-card-options">${Object.entries(cardsById).map(([id,card])=>`<button type="button" data-ss-card="${id}" aria-pressed="${studentTheme===id}"><img src="${esc(contentValue(c,id+'Photo',STUDENT_ASSETS[card.image]))}" alt=""><span>${esc(card.label)}</span></button>`).join('')}</div></fieldset>`:''}
+    ${campaignHasCards(c)?`<fieldset class="ss-card-picker"><legend class="ss-label">${studentCopy(c,"cardsLabel",isSeven?"کارت رونالدو":"کارت پوستر")}</legend><div class="ss-card-options">${Object.entries(cardsById).map(([id,card])=>`<button type="button" data-ss-card="${id}" aria-pressed="${studentTheme===id}"><img src="${esc(card.photo||contentValue(c,id+'Photo',STUDENT_ASSETS[card.image])||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')}" ${card.gradient?'style="background:linear-gradient(160deg,'+esc(card.gradient.join(','))+')"':''} alt=""><span>${esc(card.label)}</span></button>`).join('')}</div></fieldset>`:''}
     <div class="ss-wizard-fields ss-design-fields" id="ss-design-fields">
      <div class="ss-field" id="ss-colors-field" ${p.allowColors?'':'hidden'}><label class="ss-label">${studentCopy(c,"colorsLabel")}</label><div class="ss-choice-row">${palette.map(([color,label])=>`<button type="button" class="ss-color" data-ss-color="${color}" aria-label="${esc(label)}" aria-pressed="${studentAccent===color}" style="background:${color}"></button>`).join('')}</div></div>
     </div>
@@ -1914,10 +1948,10 @@ function renderStudentStudio(){
     <div class="ss-result-edge ss-result-edge--top">
      <button type="button" class="ss-result-close" id="ss-result-close" aria-label="${studentCopy(c,'close')}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="ss-wizard-result-body"><div id="ss-poster-result-host" class="ss-wizard-final-host"><div class="ss-canvas-frame" id="ss-canvas-box"><canvas width="750" height="1000" id="posterCanvas" aria-label="پوستر شخصی‌سازی‌شده"></canvas></div></div></div>
+    <div class="ss-wizard-result-body"><div id="ss-poster-result-host" class="ss-wizard-final-host"><div class="ss-canvas-frame" id="ss-canvas-box"><canvas width="${750*(c.studentContent?.editorControls?.scale||1)}" height="${1000*(c.studentContent?.editorControls?.scale||1)}" id="posterCanvas" aria-label="پوستر شخصی‌سازی‌شده"></canvas></div></div></div>
     <div class="ss-result-edge" role="group" aria-label="کارهای پوستر">
      <button type="button" class="ss-result-primary" data-action="save-image"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg> ${studentCopy(c,"download")}</button>
-     <button type="button" data-action="share-demo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg> ${studentCopy(c,"share")}</button>
+     <button type="button" data-action="share-demo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg> ${localRuntime?.mode==='student'?contentValue(c,'share','کپی لینک پویش'):studentCopy(c,"share")}</button>
      <button type="button" data-ss-page="2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6 4 4M4 20l1-5L16.5 3.5a2.8 2.8 0 0 1 4 4L9 19l-5 1Z"/></svg> ${studentCopy(c,"edit")}</button>
     </div>
    </section>
@@ -1940,7 +1974,9 @@ function renderStudentStudio(){
   drawPoster();
  };
  document.querySelectorAll('[data-ss-page]').forEach(btn=>btn.addEventListener('click',()=>{
-  const next=Number(btn.dataset.ssPage);showPage(next);
+  const next=Number(btn.dataset.ssPage),previous=studentStudioPage;showPage(next);
+  if(previous===0&&next===1&&studentStudioPage===1&&!p.guidedQuestions)recordLocalEvent(c,'start','شروع ساخت');
+  if(previous===1&&next===2&&studentStudioPage===2)recordLocalEvent(c,'design','انتخاب طرح');
   if(next===3&&studentStudioPage===3){recordGeneratedPoster(c);$('ss-result-title').closest('[data-ss-screen]').scrollTop=0;$('ss-result-title').focus({preventScroll:true})}
  }));
  $('ss-result-close').addEventListener('click',()=>{
@@ -2014,18 +2050,21 @@ function studentFitSingleLine(ctx,text,maxWidth,initial=27,min=11,weight='bold')
 }
 function drawStudentPoster(animation=0){
  const canvas=$('posterCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;
- const W=canvas.width,H=canvas.height,c=getCamp(state.selectedCampaign),isSeven=studentCampaignArt(c),rules=rulesFor(c).studio;
+ const c=getCamp(state.selectedCampaign),isSeven=studentCampaignArt(c),rules=rulesFor(c).studio;
+ const design=c.studentContent?.editorControls;
+ const W=750,H=1000;
+ ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
  const isVideo=(typeof animation==='number'&&animation>0);const t=cardsFor(c)[studentTheme];
- const photo=contentValue(c,studentTheme+'Photo');
+ const photo=t.photo||contentValue(c,studentTheme+'Photo');
  const backing=studentCover(c,'poster','');
- const bg=campaignHasCards(c)?(photo?studentImage(c.id+'-'+studentTheme,photo):studentImage(t.image)):(backing?studentImage(c.id+'-poster',backing):null);
+ const bg=campaignHasCards(c)?(photo?studentImage(c.id+'-'+studentTheme,photo):t.image?studentImage(t.image):null):(backing?studentImage(c.id+'-poster',backing):null);
  ctx.clearRect(0,0,W,H);ctx.fillStyle='#102017';ctx.fillRect(0,0,W,H);
  if(bg){const scale=Math.max(W/bg.naturalWidth,H/bg.naturalHeight);const dw=bg.naturalWidth*scale,dh=bg.naturalHeight*scale;ctx.drawImage(bg,(W-dw)/2,(H-dh)/2,dw,dh)}
- else {const g=ctx.createLinearGradient(0,0,750,1000);g.addColorStop(0,contentValue(c,'posterBackground')?designColor(c,'posterBackground'):(c.color1||'#203323'));g.addColorStop(1,'#0e1711');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.1;ctx.font='900 480px IRANSansXFaNum,Tahoma';ctx.fillStyle='#fff';ctx.fillText(c.emoji||'✦',90,630);ctx.restore()}
- const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#070f0abe');shade.addColorStop(.35,'#08120a22');shade.addColorStop(.55,'#08120a77');shade.addColorStop(1,'#071009fc');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+ else {const g=ctx.createLinearGradient(0,0,750,1000);g.addColorStop(0,t.gradient?.[0]||(contentValue(c,'posterBackground')?designColor(c,'posterBackground'):(c.color1||'#203323')));g.addColorStop(1,t.gradient?.[1]||'#0e1711');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.1;ctx.font='900 480px IRANSansXFaNum,Tahoma';ctx.fillStyle='#fff';ctx.fillText(c.emoji||'✦',90,630);ctx.restore()}
+ const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#070f0abe');shade.addColorStop(.35,design?'rgba(8,18,10,'+Math.max(0,Math.min(1,design.dark/160))+')':'#08120a22');shade.addColorStop(.55,'#08120a77');shade.addColorStop(1,'#071009fc');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
  ctx.save();ctx.strokeStyle='#ffffff64';ctx.lineWidth=2;ctx.strokeRect(28,28,694,944);ctx.restore();
  ctx.textAlign='right';ctx.direction='rtl';ctx.fillStyle='#f9fff4';ctx.font='bold 30px IRANSansXFaNum,Tahoma';
- ctx.textAlign='left';ctx.direction='ltr';ctx.fillStyle=studentAccent;ctx.font='900 73px IRANSansXFaNum,Tahoma';ctx.fillText(contentValue(c,'posterMark',isSeven?'07':'✦'),60,107);
+ ctx.textAlign='left';ctx.direction='ltr';ctx.fillStyle=studentAccent;ctx.font='900 73px IRANSansXFaNum,Tahoma';ctx.fillText(design?.mark??contentValue(c,'posterMark',isSeven?'07':'✦'),60,107);
  ctx.fillStyle='#f1ffdf';ctx.textAlign='right';ctx.direction='rtl';studentFitSingleLine(ctx,c.title,510,27,13);ctx.fillText(c.title,685,166);
  const bottom=ctx.createLinearGradient(0,590,0,1000);bottom.addColorStop(0,'#09140b20');bottom.addColorStop(.45,'#0b150ef5');bottom.addColorStop(1,'#0b150fff');ctx.fillStyle=bottom;ctx.fillRect(0,580,W,420);
  ctx.fillStyle=studentAccent;ctx.fillRect(595,642,90+Math.sin(animation*Math.PI*2)*16,5);
@@ -2033,8 +2072,8 @@ function drawStudentPoster(animation=0){
  const text=rules.showText?($('studioText')?.value.trim()||contentValue(c,'posterPlaceholder',STUDENT_COPY.posterPlaceholder[2])):c.defaultText;
  // The content area ends before the footer divider. Scale text down until ALL
  // lines fit both horizontally and vertically, including longer guided suggestions.
- const contentBox={x:61,y:663,w:624,h:195};
- const fitted=studentFitLines(ctx,text,contentBox.w,contentBox.h,42);
+ const contentBox={x:61,y:design?.position==='top'?220:design?.position==='middle'?380:663,w:624,h:195};
+ const fitted=studentFitLines(ctx,text,contentBox.w,contentBox.h,Math.round(42*(design?.size||100)/100));
  canvas.dataset.posterTextSize=String(fitted.size);
  canvas.dataset.posterLineCount=String(fitted.lines.length);
  ctx.fillStyle=designColor(c,'posterTextColor');ctx.save();ctx.beginPath();ctx.rect(contentBox.x,contentBox.y,contentBox.w,contentBox.h);ctx.clip();
@@ -2121,6 +2160,10 @@ document.addEventListener('click',trackStudentClick,true);
 document.addEventListener('click',e=>{const nav=e.target.closest('[data-nav]');if(nav){navigate(nav.dataset.nav);return}const a=e.target.closest('[data-action]');if(a){action(a.dataset.action,a);return}});
 $('activeCampaignSelect').addEventListener('change',e=>{state.selectedCampaign=e.target.value;state.selectedTeam=getCamp(state.selectedCampaign).teams?.[0]||'';save();prepareRole();navigate(role==='central'?'permissions':'studio')});$('globalSearch').addEventListener('input',e=>{searchTerm=e.target.value.trim();if(searchTerm&&view!=='campaigns')navigate('campaigns');else if(view==='campaigns')renderCampaigns()});$('menuToggle').addEventListener('click',()=>$('sidebar').classList.toggle('open'));$('modalOverlay').addEventListener('click',e=>{if(e.target===$('modalOverlay'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 if(location.hash.includes('invite=')){navigate('campaigns');toast('این یک لینک آزمایشی است؛ انتساب دعوت واقعی نیازمند سرور است.')}else{navigate(role==='central'?'permissions':'studio')};
+if(localRuntime?.mode==='paused'){
+ $('view-studio').innerHTML='<div class="card empty-role" role="status"><h3>این پویش موقتاً متوقف شده است</h3><p>بعد از شروع دوباره، همین لینک فعال می‌شود.</p></div>';
+}
+if(localRuntime?.mode==='student')recordLocalEvent(getCamp(state.selectedCampaign),'open','باز کردن لینک');
 document.body.classList.remove('app-booting');
 if(document.fonts?.ready)document.fonts.ready.then(()=>{if(view==='studio')drawPoster()});
 </script>

@@ -65,7 +65,7 @@ main{padding:26px clamp(16px,3vw,40px) 70px;min-width:0}
 .chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
 .tabs button{border:0;background:none;padding:9px 16px;color:var(--muted);font-weight:500;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;gap:7px;align-items:center}
-.tabs button[aria-selected="true"]{color:var(--forest);font-weight:800;border-bottom-color:var(--green)}
+.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{color:var(--forest);font-weight:800;border-bottom-color:var(--green)}
 .tabs .n{background:var(--surface-2);border-radius:999px;font-size:11px;padding:0 8px;color:var(--muted)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
 .card.sh{box-shadow:var(--shadow)}
@@ -103,6 +103,8 @@ main{padding:26px clamp(16px,3vw,40px) 70px;min-width:0}
 .btn.a-ed{background:var(--violet-bg);color:var(--violet);border-color:transparent}
 .btn.a-st{background:#dcf2ee;color:#0d6b5f;border-color:transparent}
 .btn.a-po{background:#fff0d4;color:#8a5200;border-color:transparent}
+.btn.a-open{background:var(--green,#153f36);color:white;border-color:transparent}
+.btn.a-open:hover,.btn.a-open:focus-visible{color:white}
 .btn.a-lk{background:#dfeeff;color:#1d5fa8;border-color:transparent}
 .btn.a-en{background:#fbe3e1;color:#a12d2d;border-color:transparent;margin-inline-start:auto}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.a-st{background:#12332e;color:#7fe0cf}:root:not([data-theme="light"]) .btn.a-po{background:#3a2c10;color:#f2c06b}:root:not([data-theme="light"]) .btn.a-lk{background:#13283f;color:#8fc4ff}:root:not([data-theme="light"]) .btn.a-en{background:#3a1816;color:#f1a7a1}}
@@ -272,6 +274,13 @@ details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 .pcard .meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .pcard .url{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.campaign-picker{width:min(220px,100%)}
+.gallery-kpis{margin-bottom:16px}
+.gallery-thumb{width:100%;aspect-ratio:3/4;border:0;padding:0;background:var(--bg);color:var(--muted)}
+.gallery-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.gallery-unavailable{display:grid;place-items:center;cursor:default;padding:12px;text-align:center}
+.gallery-empty{margin-top:16px}
+.gallery-full-poster{display:block;width:100%;max-height:68vh;object-fit:contain}
 .pubpage{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:16px;overflow:auto}
 .pubpage.on{display:grid}
 .pub-wrap{display:grid;gap:12px;justify-items:center;max-width:420px;width:100%}
@@ -296,6 +305,9 @@ details[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
 .fl-steps button i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5;flex:none}
 .fl-steps small{color:var(--muted);font-size:11.5px;line-height:1.7;margin-top:6px;display:block}
 .fl-phone{width:min(340px,calc((100vh - 70px)/2));min-width:260px}
+.fl-wrap:has(.local-preview-panel){grid-template-columns:minmax(0,500px);gap:0}
+.local-preview-panel{width:100%;min-width:0}
+.local-preview-panel iframe{display:block;width:100%;height:84dvh;border:0;border-radius:12px;background:#0c1611}
 .fl-banner{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;font-size:12px;margin-bottom:8px}
 .fl-banner button{border:1px solid #ffffff40;background:#ffffff1f;color:#fff;border-radius:9px;padding:2px 12px;font-size:12px}
 .phone .ch{width:100%;text-align:right;color:inherit;font:inherit;cursor:pointer}
@@ -373,6 +385,9 @@ const $=(s,r=document)=>r.querySelector(s);
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IC={
+ pause:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>',
+ enter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M4 12h11m-4-4 4 4-4 4"/></svg>',
  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.3 2.4 3.6 5.2"/></svg>',
@@ -419,11 +434,12 @@ let C=[
   pt:{sample:'ممنون که چراغ راهم بودید.',name:'',label:'روز معلم',num:'',showNum:false,size:110,pos:'bottom',dark:60,ratio:'۷۵۰×۱۰۰۰'}}),
  base({id:'c4',title:'هفتهٔ کتاب',status:'end',description:'جملهٔ محبوبت از یک کتاب را پوستر کن.',bgG:4,headline:'یک کتاب،\nیک جمله.',kicker:'BOOK WEEK',stats:{part:488,posters:530,dl:402,days:[10,22,0,0,0,0,0]}})
 ];
+if(window.posterAdmin) C=posterAdmin.campaigns.map(editorCampaign);
 const S={view:'campaigns',tab:'run',et:'base',cur:null,pv:'intro',openQ:0};
 const cur=()=>C.find(c=>c.id===S.cur);
-const stLabel={draft:'پیش‌نویس',run:'در حال اجرا',end:'پایان‌یافته'};
-const stCls={draft:'draft',run:'run',end:'end'};
-const link=c=>'poster.example/c/'+c.id;
+const stLabel={draft:'پیش‌نویس',run:'در حال اجرا',end:'پایان‌یافته',paused:'متوقف‌شده'};
+const stCls={draft:'draft',run:'run',paused:'end',end:'end'};
+const link=c=>window.posterAdmin?(c.serverId?new URL('/c/'+c.serverId,location.origin).href:''):'poster.example/c/'+c.id;
 
 /* ---------- shell ---------- */
 function renderNav(){
@@ -447,9 +463,9 @@ function vCampaigns(){
   <div class="card kpi"><small>پویش در حال اجرا</small><b>${fa(cnt('run'))}</b></div>
   <div class="card kpi"><small>پوستر ساخته‌شده</small><b>${fa(tot)}</b></div>
   <div class="card kpi"><small>شرکت‌کنندهٔ یکتا</small><b>${fa(part)}</b></div>
-  <div class="card kpi"><small>دانلود</small><b>${fa(dl)}</b><span>${fa(Math.round(dl/tot*100))}٪ از پوسترها</span></div>
+  <div class="card kpi"><small>دانلود</small><b data-dashboard-downloads="total">${window.posterAdmin&&C.some(c=>c.stats.dl===null)?'—':fa(dl)}</b><span data-dashboard-download-ratio ${!tot||C.some(c=>c.stats.dl===null)?'hidden':''}>${downloadRatio(dl,tot)}</span></div>
  </div>
- <div class="tabs" role="tablist">${[['draft','پیش‌نویس'],['run','در حال اجرا'],['end','پایان‌یافته']].map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}<span class="n">${fa(cnt(k))}</span></button>`).join('')}</div>
+ <div class="tabs" role="tablist">${Object.entries(stLabel).filter(([k])=>k!=='paused'||cnt(k)||S.tab==='paused').map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}<span class="n">${fa(cnt(k))}</span></button>`).join('')}</div>
  <div class="grid cols-auto">${list.map(cardHTML).join('')}
   <div class="card cc new" data-act="new" role="button" tabindex="0"><div class="plus">+</div><b>افزودن پویش از قالب آماده</b><p style="font-size:12.5px">سه کارت و پنج رنگ از قبل آماده است</p></div></div>
  ${list.length?'':`<p style="color:var(--muted);margin-top:14px">پویشی با این وضعیت پیدا نشد.</p>`}`;
@@ -457,9 +473,11 @@ function vCampaigns(){
 function cardHTML(c){
  return `<article class="card cc sh"><button type="button" class="img campaign-cover" data-start-preview="${esc(c.id)}" aria-label="پیش‌نمایش شروع پویش ${esc(c.title)}" style="background-image:${esc(bgOf(c.bg,c.bgG))}"><span class="chip ${stCls[c.status]}"><i></i>${stLabel[c.status]}</span></button>
  <div class="bd"><h4>${esc(c.title)}</h4><p>${esc(c.type)} · ${esc(c.audience)}</p></div>
- <div class="nums"><div><b>${fa(c.stats.posters)}</b>پوستر</div><div><b>${fa(c.stats.part)}</b>شرکت‌کننده</div><div><b>${fa(c.stats.dl)}</b>دانلود</div></div>
- <div class="acts"><button class="btn ico a-ed" data-edit="${c.id}" title="ویرایش" aria-label="ویرایش">${IC.edit}</button><button class="btn ico a-st" data-stat="${c.id}" title="آمار" aria-label="آمار">${IC.chart}</button><button class="btn ico a-po" data-posters="${c.id}" title="پوسترهای ساخته شده" aria-label="پوسترهای ساخته شده">${IC.img}</button>
- ${c.status==='run'?`<button class="btn ico a-lk" data-copy="${c.id}" title="کپی لینک پویش" aria-label="کپی لینک پویش">${IC.link}</button><button class="btn ico a-en" data-end="${c.id}" title="پایان پویش" aria-label="پایان پویش">${IC.stop}</button>`:''}</div></article>`;
+ <div class="nums"><div><b>${fa(c.stats.posters)}</b>پوستر</div><div><b>${fa(c.stats.part)}</b>شرکت‌کننده</div><div><b data-dashboard-downloads="${esc(c.id)}">${c.stats.dl===null?'—':fa(c.stats.dl)}</b>دانلود</div></div>
+ <div class="acts">${window.posterAdmin&&c.status==='run'?`<a class="btn ico a-open" title="ورود به پویش" aria-label="ورود به پویش" href="${esc(link(c))}" target="_blank" rel="noopener">${IC.enter}</a>`:''}<button class="btn ico a-ed" data-edit="${c.id}" title="ویرایش" aria-label="ویرایش">${IC.edit}</button><button class="btn ico a-st" data-stat="${c.id}" title="آمار" aria-label="آمار">${IC.chart}</button><button class="btn ico a-po" data-posters="${c.id}" title="پوسترهای ساخته شده" aria-label="پوسترهای ساخته شده">${IC.img}</button>
+
+  ${c.status==='run'?`<button class="btn ico a-lk" data-copy="${c.id}" title="کپی لینک پویش" aria-label="کپی لینک پویش">${IC.link}</button><button class="btn ico a-en" data-pause="${c.id}" title="توقف پویش" aria-label="توقف پویش">${IC.pause}</button>`:''}
+  ${c.status==='paused'?`<button class="btn ico a-open" data-resume="${c.id}" title="ادامهٔ پویش" aria-label="ادامهٔ پویش">${IC.play}</button>`:''}</div></article>`;
 }
 
 /* ---------- editor ---------- */
@@ -543,14 +561,14 @@ function renderForm(){
   <div class="f"><span class="lbl">اندازهٔ خروجی</span><div class="seg" role="group">${[['۷۵۰×۱۰۰۰','معمولی'],['۱۵۰۰×۲۰۰۰','چاپ (۲×)']].map(([k,l])=>`<button data-ratio="${k}" aria-pressed="${p.ratio===k}">${l} <span class="ltr">${k.replace('×','x')}</span></button>`).join('')}</div></div>
   ${T('لینک اختصاصی برای هر پوستر','pt.linkOn',p.linkOn!==false,'دانش‌آموز بعد از ساخت، یک لینک برای دیدن پوستر می‌گیرد')}
   ${p.linkOn!==false?T('نمایش نام روی صفحهٔ لینک','pt.linkName',p.linkName!==false)+T('پوستر قبل از دیده‌شدن، تأیید شود','pt.approval',!!p.approval,'پوستر تا تأیید مدیر در صفحهٔ لینک دیده نمی‌شود'):''}
-  <div class="f"><span class="lbl">برچسب دکمه‌های خروجی</span><div class="two" style="grid-template-columns:repeat(3,1fr)"><input type="text" value="دانلود" aria-label="دانلود"><input type="text" value="اشتراک‌گذاری" aria-label="اشتراک"><input type="text" value="ویرایش" aria-label="ویرایش"></div></div></div>`}
+  <div class="f"><span class="lbl">برچسب دکمه‌های خروجی</span><div class="two" style="grid-template-columns:repeat(3,1fr)"><input type="text" data-b="pt.downloadLabel" value="${esc(p.downloadLabel||'دانلود')}" aria-label="دانلود"><input type="text" data-b="pt.shareLabel" value="${esc(p.shareLabel||(window.posterAdmin?'کپی لینک پویش':'اشتراک‌گذاری'))}" aria-label="اشتراک"><input type="text" data-b="pt.editLabel" value="${esc(p.editLabel||'ویرایش')}" aria-label="ویرایش"></div></div></div>`}
  if(t==='pub'){
-  const ck=checks(c);const ok=ck.every(x=>x.ok);
+  const ck=checks(c);const ok=c.status!=='paused'&&ck.every(x=>x.ok);
   h=`<div class="card"><h3>بررسی پیش از انتشار</h3><p class="sub">همهٔ موارد باید سبز باشند.</p><ul class="check" style="padding:0;margin:0">${ck.map(x=>`<li class="${x.ok?'ok':'no'}"><span class="dot">${x.ok?'✓':'!'}</span><div><b>${x.t}</b><small>${x.ok?x.good:x.bad}</small></div></li>`).join('')}</ul></div>
   <div class="card" style="margin-top:14px"><h3>لینک عمومی</h3><p class="sub">${c.status==='run'?'این لینک فعال است.':'بعد از انتشار فعال می‌شود. تا آن موقع فقط «پیش‌نمایش» کار می‌کند.'}</p>
-  <div class="linkbox"><span class="ltr">${link(c)}</span><button class="btn sm" data-copy="${c.id}">${IC.copy}کپی</button></div>
+  <div class="linkbox">${window.posterAdmin?(c.status==='run'?`<a class="ltr" href="${esc(link(c))}" target="_blank" rel="noopener">${esc(link(c))}</a>`:'<span>پس از انتشار در دسترس است</span>'):`<span class="ltr">${link(c)}</span>`}${(!window.posterAdmin||c.status==='run')?`<button class="btn sm" data-copy="${c.id}">${IC.copy}کپی</button>`:''}</div>
   <p style="font-size:12.5px;color:var(--muted);margin-top:8px">پیش‌نمایش مدیر در آمار ثبت نمی‌شود.</p>
-  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="publish" ${ok?'':'disabled'}>${IC.rocket}${c.status==='run'?'انتشار تغییرات':'انتشار پویش'}</button><button class="btn" data-act="draft">ذخیره به‌عنوان پیش‌نویس</button></div>${ok?'':'<p style="font-size:12.5px;color:var(--bad);margin-top:8px">تا همهٔ موارد بالا درست نشوند، انتشار فعال نمی‌شود.</p>'}</div>`;
+  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="publish" ${ok?'':'disabled'}>${IC.rocket}${c.status==='run'?'انتشار تغییرات':'انتشار پویش'}</button><button class="btn" data-act="draft">ذخیره به‌عنوان پیش‌نویس</button></div>${c.status==='paused'?'<p>برای فعال کردن لینک، از کارت پویش «ادامهٔ پویش» را بزنید.</p>':ok?'':'<p style="font-size:12.5px;color:var(--bad);margin-top:8px">تا همهٔ موارد بالا درست نشوند، انتشار فعال نمی‌شود.</p>'}</div>`;
  }
  el.innerHTML=h;if(t==='poster')renderPoster($('#pbig'),true);
 }
@@ -626,6 +644,7 @@ function samplePosters(c){
   st:c.pt.approval?(i%4===0?'pending':i%7===5?'hidden':'ok'):(i%7===5?'hidden':'ok'),when:`${fa(1+i%6)} ساعت پیش`,dl:i%3!==0}));
 }
 function vPosters(){
+ if(window.posterAdmin){openLocalReport('posters');return}
  const id=S.pc||C.find(c=>c.status!=='draft').id,c=C.find(x=>x.id===id),f=S.pf||'all';
  const all=samplePosters(c),list=all.filter(x=>f==='all'||x.st===f);
  const n=k=>all.filter(x=>x.st===k).length;
@@ -657,23 +676,42 @@ function openPub(pid,cid){
  $('#pub').classList.add('on');if(!pend)renderPosterX($('#pubposter'),c,x);
 }
 /* ---------- stats ---------- */
+function downloadRatio(downloads,posters){
+ return posters?fa(Math.round(downloads/posters*100))+'٪ از تعداد پوسترها':'';
+}
+function statsOverview({participants,posters,downloads,steps,days}){
+ const kpis=[
+  ['شرکت‌کنندهٔ یکتا',fa(participants),'هر نفر یک بار در هر مرورگر'],
+  ['پوستر ساخته‌شده',fa(posters),'هر پوستر یک شناسهٔ مستقل'],
+  ['دانلود',fa(downloads),downloadRatio(downloads,posters)],
+  ['میانگین پوستر برای هر نفر',(posters/Math.max(participants,1)).toLocaleString('fa-IR',{maximumFractionDigits:1})],
+ ];
+ const maximum=Math.max(1,...steps.map(([,value])=>value));
+ const dayMaximum=Math.max(1,...days.map(({count})=>count));
+ return `<div class="grid kpis" style="margin-bottom:16px">${kpis.map(([label,count,hint])=>
+  `<div class="card kpi"><small>${label}</small><b>${count}</b>${hint?`<span>${hint}</span>`:''}</div>`).join('')}</div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <div class="card"><h3>مسیر دانش‌آموز</h3><p class="sub">از باز کردن لینک تا دانلود</p><div class="funnel">${steps.map(([label,count])=>
+   `<div class="fr"><span>${label}</span><div class="bar" aria-hidden="true"><i style="width:${count/maximum*100}%"></i></div><b>${fa(count)}</b></div>`).join('')}</div></div>
+  <div class="card"><h3>پوستر در ۷ روز گذشته</h3><p class="sub">تعداد پوستر ساخته‌شده در هر روز</p>
+   <svg viewBox="0 0 320 170" role="img" aria-label="نمودار ستونی پوستر در هفت روز" style="width:100%;height:auto">
+    <g stroke="var(--line)" stroke-width="1">${[20,60,100,140].map(y=>`<line x1="0" x2="320" y1="${y}" y2="${y}"/>`).join('')}</g>
+    ${days.map(({label,count},i)=>{
+     const height=count/dayMaximum*115,x=270-i*44,last=i===days.length-1;
+     return `<g><title>${esc(label)} · ${fa(count)}</title><rect x="${x}" y="${145-height}" width="30" height="${height}" rx="6" fill="${last?'var(--green)':'var(--forest)'}" opacity="${last?1:.55}"/>
+      <text x="${x+15}" y="${140-height}" text-anchor="middle" font-size="10" fill="var(--ink)">${fa(count)}</text>
+      <text x="${x+15}" y="162" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(label)}</text></g>`;
+    }).join('')}
+   </svg></div></div>`;
+}
 function vStats(){
+ if(window.posterAdmin){openLocalReport('stats');return}
  const id=S.statC||C.find(c=>c.status==='run').id,c=C.find(x=>x.id===id),s=c.stats;
  const f=[['باز کردن لینک',Math.round(s.part*1.35)],['شروع ساخت',s.part],['پاسخ سؤال‌ها',Math.round(s.part*.9)],['انتخاب طرح',Math.round(s.posters*1.02)],['پوستر ساخته‌شده',s.posters],['دانلود',s.dl]];
- const mx=Math.max(...f.map(x=>x[1]),1),dm=Math.max(...s.days,1);
  const dn=['ش','ی','د','س','چ','پ','ج'];
  $('#main').innerHTML=`<div class="top"><div><h1>آمار پویش</h1><p>عددها از یک منبع مرکزی خوانده می‌شوند. پیش‌نمایش مدیر شمرده نمی‌شود.</p></div>
   <div class="row"><label for="sc" style="font-weight:700">پویش</label><select id="sc" style="width:220px">${C.filter(x=>x.status!=='draft').map(x=>`<option value="${x.id}" ${x.id===id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div></div>
- <div class="grid kpis" style="margin-bottom:16px">
-  <div class="card kpi"><small>شرکت‌کنندهٔ یکتا</small><b>${fa(s.part)}</b><span style="color:var(--muted)">هر نفر یک بار، حتی با ده پوستر</span></div>
-  <div class="card kpi"><small>پوستر ساخته‌شده</small><b>${fa(s.posters)}</b><span style="color:var(--muted)">هر پوستر یک شناسهٔ مستقل</span></div>
-  <div class="card kpi"><small>دانلود</small><b>${fa(s.dl)}</b><span>${fa(Math.round(s.dl/Math.max(s.posters,1)*100))}٪ نرخ دانلود</span></div>
-  <div class="card kpi"><small>میانگین پوستر برای هر نفر</small><b>${(s.posters/Math.max(s.part,1)).toLocaleString('fa-IR',{maximumFractionDigits:1})}</b></div></div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-  <div class="card"><h3>مسیر دانش‌آموز</h3><p class="sub">از باز کردن لینک تا دانلود</p><div class="funnel">${f.map(([l,v])=>`<div class="fr"><span>${l}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${fa(v)}</b></div>`).join('')}</div></div>
-  <div class="card"><h3>پوستر در ۷ روز گذشته</h3><p class="sub">تعداد پوستر ساخته‌شده در هر روز</p>
-   <svg viewBox="0 0 320 170" role="img" aria-label="نمودار ستونی پوستر در هفت روز" style="width:100%;height:auto"><g stroke="var(--line)" stroke-width="1">${[20,60,100,140].map(y=>`<line x1="0" x2="320" y1="${y}" y2="${y}"/>`).join('')}</g>
-   ${s.days.map((v,i)=>{const h=v/dm*115,x=300-i*44-30;const last=i===6;return `<rect x="${x}" y="${145-h}" width="30" height="${h}" rx="6" fill="${last?'var(--green)':'var(--forest)'}" opacity="${last?1:.55}"/><text x="${x+15}" y="${140-h}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="Vazirmatn,Tahoma">${fa(v)}</text><text x="${x+15}" y="162" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="Vazirmatn,Tahoma">${dn[i]}</text>`}).join('')}</svg></div></div>
+ ${statsOverview({participants:s.part,posters:s.posters,downloads:s.dl,steps:f,days:s.days.map((count,i)=>({label:dn[i],count}))})}
  <details style="margin-top:16px"><summary>جزئیات کلیک‌ها</summary><div class="row" style="margin-bottom:12px"><span class="lbl">مرحله</span><div class="seg" id="stg">${[['all','همه'],['card','کارت'],['color','رنگ'],['ans','پاسخ'],['out','دکمه‌های خروجی']].map(([k,l])=>`<button data-stg="${k}" aria-pressed="${(S.stg||'all')===k}">${l}</button>`).join('')}</div></div>
  <div class="tw" style="margin-bottom:14px"><table><tr><th>مرحله</th><th>مورد</th><th>کلیک</th><th>سهم</th></tr>${clicks(c).map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${fa(r[2])}</td><td>${fa(r[3])}٪</td></tr>`).join('')}</table></div></details>`;
 }
@@ -715,18 +753,20 @@ function openAddUser(){
  dialog.showModal();
 }
 function vUsers(){
- const savedRows=addedUsers.map(u=>[u.name,userRoles.find(([key])=>key===u.role)?.[1]||'ناظر',u.role==='central'?'همهٔ پویش‌ها':u.campaigns.map(c=>C.find(x=>x.id===c.id)?.title||c.title).join(' — '),'فعال']);
+ const savedRows=addedUsers.map(u=>[u.name,userRoles.find(([key])=>key===u.role)?.[1]||'ناظر',u.role==='central'?'همهٔ پویش‌ها':u.campaigns.map(c=>C.find(x=>x.id===c.id)?.title||c.title).join(' — '),window.posterAdmin?'ثبت‌شده':'فعال']);
+ const users=window.posterAdmin?savedRows:[...U,...savedRows];
  $('#main').innerHTML=`<div class="top"><div><h1>کاربران و دسترسی</h1><p>مدیر مرکزی همه‌چیز را می‌بیند. ادمین نام و توضیح پویش خودش را ویرایش می‌کند. ناظر فقط آمار می‌بیند.</p></div><button class="btn pri" data-act="adduser">${IC.plus}افزودن کاربر</button></div>
- <div class="tw"><table><tr><th>نام</th><th>نقش</th><th>پویش‌ها</th><th>وضعیت</th></tr>${[...U,...savedRows].map(u=>`<tr><td><b>${esc(u[0])}</b></td><td><span class="chip ${u[1]==='مدیر مرکزی'?'run':u[1]==='ادمین'?'end':''}">${esc(u[1])}</span></td><td>${esc(u[2])}</td><td>${esc(u[3])}</td></tr>`).join('')}</table></div>
+ <div class="tw"><table><tr><th>نام</th><th>نقش</th><th>پویش‌ها</th><th>وضعیت</th></tr>${users.map(u=>`<tr><td><b>${esc(u[0])}</b></td><td><span class="chip ${u[1]==='مدیر مرکزی'?'run':u[1]==='ادمین'?'end':''}">${esc(u[1])}</span></td><td>${esc(u[2])}</td><td>${esc(u[3])}</td></tr>`).join('')||'<tr><td colspan="4">هنوز کاربری اضافه نشده است.</td></tr>'}</table></div>
  <div class="card" style="margin-top:16px"><h3>سطح دسترسی هر نقش</h3><div class="tw" style="margin-top:10px"><table><tr><th>اقدام</th><th>مدیر مرکزی</th><th>ادمین</th><th>ناظر</th></tr>
- ${[['ساخت و انتشار پویش','✓','—','—'],['ویرایش نام و توضیح','✓','✓','—'],['دیدن آمار','✓','✓','✓'],['مدیریت دسترسی','✓','—','—']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div></div>`;
+ ${[['ساخت و انتشار پویش','✓','—','—'],['ویرایش نام و توضیح','✓','✓','—'],['دیدن آمار','✓','✓','✓'],['مدیریت دسترسی','✓','—','—']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table></div>
+ ${window.posterAdmin?'<p class="sub" style="margin-top:10px">در نسخهٔ محلی، فهرست کاربران در همین مرورگر ذخیره می‌شود. اجرای دسترسی هر نقش به سامانهٔ ورود کاربران نیاز دارد.</p>':''}</div>`;
 }
 
 /* ---------- interactive flow ---------- */
 let FL=null;
 const flList=c=>['intro',...(c.guided&&c.qs.length?[...c.qs.map((_,i)=>'q'+i),'sug']:[]),'write','design','result'];
 const flLabel=(c,k)=>k==='intro'?'صفحهٔ شروع':k==='sug'?'جمله‌های پیشنهادی':k==='write'?'نوشتن جمله':k==='design'?'انتخاب طرح و رنگ':k==='result'?'پوستر نهایی':'سؤال '+fa(+k.slice(1)+1);
-function openFlow(){const c=cur();FL={step:'intro',ans:{},text:'',name:'',card:c.defCard,acc:0};drawFlow();$('#flow').classList.add('on')}
+function openFlow(){const c=cur();if(window.posterAdmin){openStudentPreview(c);return}FL={step:'intro',ans:{},text:'',name:'',card:c.defCard,acc:0};drawFlow();$('#flow').classList.add('on')}
 function flGo(k){FL.step=k;drawFlow()}
 function flMove(d){const c=cur(),l=flList(c),i=l.indexOf(FL.step)+d;if(i>=0&&i<l.length)flGo(l[i])}
 function drawFlow(){
@@ -774,7 +814,7 @@ function drawFlow(){
 }
 function flClick(t){
  const c=cur(),[a,x,y]=t.dataset.fl.split(':');
- if(a==='close'){$('#flow').classList.remove('on');return}
+ if(a==='close'){if(window.posterAdmin)closeStudentPreview();else $('#flow').classList.remove('on');return}
  if(a==='restart'){FL={step:'intro',ans:{},text:'',name:'',card:c.defCard,acc:0};drawFlow();return}
  if(a==='next'){if(FL.step==='write'){if(!FL.text.trim()){const m=$('#fl_msg');if(m)m.textContent='یک جملهٔ کوتاه بنویس.';return}}flMove(1);return}
  if(a==='back'){flMove(-1);return}
@@ -820,12 +860,12 @@ document.addEventListener('change',async e=>{
  if(file.size>2*1024*1024){toast('حجم تصویر بیشتر از ۲ مگابایت است');return}
  const r=new FileReader();r.onload=()=>{setPath(cur(),fp,r.result);if(fp==='bg')S.pv='intro';else S.pv='design';touch();renderForm();renderPV()};r.readAsDataURL(file);
 });
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const fb=e.target.closest('#flow [data-fl]');if(fb&&FL){flClick(fb);return}
  const t=e.target.closest('button,[data-act],[data-oq],[data-view]');if(!t)return;
  const d=t.dataset;
  if(d.go){go(d.go);return}
- if(d.cdel!==undefined){const c=cur(),i=+d.cdel;if(c.cards.length<=1){toast('حداقل یک کارت لازم است');return}c.cards.splice(i,1);if(i<c.defCard)c.defCard--;else if(i===c.defCard)c.defCard=0;S.pv='design';renderForm();renderPV();toast('کارت حذف شد');return}
+ if(d.cdel!==undefined){const c=cur(),i=+d.cdel;if(c.cards.length<=(window.posterAdmin?3:1)){toast(window.posterAdmin?'حداقل سه کارت لازم است':'حداقل یک کارت لازم است');return}c.cards.splice(i,1);if(i<c.defCard)c.defCard--;else if(i===c.defCard)c.defCard=0;S.pv='design';renderForm();renderPV();toast('کارت حذف شد');return}
  if('cadd' in d){const c=cur();c.cards.push({name:'کارت تازه',img:'',g:c.cards.length%6});S.pv='design';renderForm();renderPV();toast('کارت تازه اضافه شد');return}
  if(d.pf){S.pf=d.pf;vPosters();return}
  if(d.view){openPub(d.view,d.vc);return}
@@ -833,19 +873,32 @@ document.addEventListener('click',e=>{
  if(d.cp){try{navigator.clipboard.writeText('https://poster.example/p/'+d.cp).then(()=>toast('لینک پوستر کپی شد')).catch(()=>toast('poster.example/p/'+d.cp))}catch{toast('poster.example/p/'+d.cp)}return}
  if(d.ap){toast('پوستر تأیید شد و لینکش فعال است');S.approved=1;const b=e.target.closest('.pcard');if(b){const ch=b.querySelector('.chip');ch.className='chip run';ch.textContent='تأییدشده';e.target.remove()}return}
  if(d.tab){S.tab=d.tab;vCampaigns();return}
- if(d.edit){S.cur=d.edit;S.et='base';S.pv='intro';S.view='editor';render();window.scrollTo(0,0);return}
+ if(d.edit){if(window.posterAdmin&&C.find(c=>c.id===d.edit)?.status==='end'){S.statC=d.edit;go('stats');return}S.cur=d.edit;S.et='base';S.pv='intro';S.view='editor';render();window.scrollTo(0,0);return}
  if(d.posters){S.pc=d.posters;S.pf='all';go('posters');return}
  if(d.stat){S.statC=d.stat;go('stats');return}
- if(d.copy){const c=C.find(x=>x.id===d.copy);try{navigator.clipboard.writeText('https://'+link(c)).then(()=>toast('لینک کپی شد')).catch(()=>toast(link(c)))}catch{toast(link(c))}return}
- if(d.end){const c=C.find(x=>x.id===d.end);$('#modalc').innerHTML=`<h3 style="margin-bottom:6px">پایان «${esc(c.title)}»؟</h3><p style="color:var(--muted);margin-bottom:16px">بعد از پایان، لینک برای دانش‌آموز «فعال نیست» نشان می‌دهد. آمار می‌ماند.</p><div class="row"><button class="btn pri" data-yes="${c.id}">پایان پویش</button><button class="btn" data-no>انصراف</button></div>`;$('#modal').classList.add('on');return}
- if(d.yes){C.find(x=>x.id===d.yes).status='end';$('#modal').classList.remove('on');toast('پویش پایان یافت');render();return}
+ if(d.copy){const c=C.find(x=>x.id===d.copy);try{navigator.clipboard.writeText(window.posterAdmin?link(c):'https://'+link(c)).then(()=>toast('لینک کپی شد')).catch(()=>toast(link(c)))}catch{toast(link(c))}return}
+ if(d.pause){
+  const c=C.find(x=>x.id===d.pause);
+  $('#modalc').innerHTML=`<h3 style="margin-bottom:6px">توقف «${esc(c.title)}»؟</h3><p style="color:var(--muted);margin-bottom:16px">لینک دانش‌آموز موقتاً غیرفعال می‌شود. آمار حفظ می‌شود و هر زمان می‌توانید همان پویش را ادامه دهید.</p><div class="row"><button class="btn pri" data-confirm-pause="${esc(c.id)}">توقف پویش</button><button class="btn" data-no>انصراف</button></div>`;
+  $('#modal').classList.add('on');return;
+ }
+ if(d.confirmPause||d.resume){
+  const pausing=Boolean(d.confirmPause);
+  const c=C.find(x=>x.id===(d.confirmPause||d.resume));
+  if(window.posterAdmin&&!await saveEditorCampaign(c,pausing?'pause':'resume'))return;
+  c.status=pausing?'paused':'run';
+  S.tab=c.status;
+  $('#modal').classList.remove('on');
+  toast(pausing?'پویش متوقف شد.':'پویش دوباره فعال شد.');
+  render();return;
+ }
  if('no' in d){$('#modal').classList.remove('on');return}
  if(d.act==='new'){const n=base({id:'c'+Date.now(),title:'',description:'',status:'draft',bgG:C.length%6});C.unshift(n);S.cur=n.id;S.et='base';S.pv='intro';S.view='editor';render();return}
  if(d.startPreview){S.cur=d.startPreview;openFlow();return}
  if(d.act==='adduser'){openAddUser();return}
  if(d.act==='flow'||d.act==='reset-pv'){openFlow();return}
- if(d.act==='publish'){const c=cur();c.status='run';toast('منتشر شد. لینک را کپی کن.');renderForm();$('#main .top .chip').outerHTML=`<span class="chip run"><i></i>در حال اجرا</span>`;return}
- if(d.act==='draft'){toast('در پیش‌نویس ذخیره شد');return}
+ if(d.act==='publish'){const c=cur();if(window.posterAdmin&&!await saveEditorCampaign(c,'publish'))return;c.status='run';toast('منتشر شد. لینک را کپی کن.');renderForm();$('#main .top .chip').outerHTML=`<span class="chip run"><i></i>در حال اجرا</span>`;return}
+ if(d.act==='draft'){if(window.posterAdmin&&!await saveEditorCampaign(cur(),'draft'))return;toast('در پیش‌نویس ذخیره شد');return}
  if(d.et){setTab(d.et);return}
  if(d.pv){S.pv=d.pv;renderPV();return}
  if(d.oq!==undefined&&!e.target.closest('.ib')){S.openQ=S.openQ===+d.oq?-1:+d.oq;S.pv='q';renderForm();renderPV();return}
@@ -860,12 +913,22 @@ document.addEventListener('click',e=>{
  if(d.ratio){cur().pt.ratio=d.ratio;renderForm();return}
  if(d.stg){S.stg=d.stg;vStats();$('details').open=true;return}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#flow').classList.remove('on');$('#modal').classList.remove('on');$('#pub').classList.remove('on')}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();e.target.click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cc.new')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window.posterAdmin&&$('#flow').classList.contains('on'))closeStudentPreview();else $('#flow').classList.remove('on');$('#modal').classList.remove('on');$('#pub').classList.remove('on')}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();e.target.click()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cc.new')){e.preventDefault();e.target.click()}});
 document.addEventListener('dragover',e=>{const a=e.target.closest('[data-drop]');if(a){e.preventDefault();a.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const a=e.target.closest('[data-drop]');if(a)a.classList.remove('over')});
 document.addEventListener('drop',e=>{const a=e.target.closest('[data-drop]');if(!a)return;e.preventDefault();a.classList.remove('over');const f=e.dataTransfer.files[0];if(!f||!f.type.startsWith('image/')){toast('فقط فایل تصویر');return}if(f.size>2*1024*1024){toast('حجم تصویر بیشتر از ۲ مگابایت است');return}const r=new FileReader();r.onload=()=>{setPath(cur(),a.dataset.drop,r.result);S.pv='design';touch();renderForm();renderPV()};r.readAsDataURL(f)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.qb>header')){e.preventDefault();e.target.click()}});
-S.view='campaigns';render();
+if(window.posterAdmin){
+ const route=new URLSearchParams(location.search);
+ const campaign=C.find(c=>c.id===route.get('campaign'));
+ if(campaign&&route.has('poster')){
+  S.view='posters';
+  S.pc=campaign.id;
+  S.deepLinkPoster=route.get('poster');
+ }
+}
+render();
+if(window.posterAdmin&&S.view==='campaigns')loadDashboardDownloads();
 </script>
 
 </body></html>
