@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Pool } from 'pg';
 import { createApp } from './app';
 
 async function main() {
+  const envFile = join(__dirname, '..', '.env');
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
   const token = process.env.POSTERSAZ_ADMIN_TOKEN;
   if (!token) throw new Error('Set POSTERSAZ_ADMIN_TOKEN first');
 

@@ -24,6 +24,8 @@ function editorCampaign(row) {
    counter:content.counter !== false, cards:legacyCards,
    colors:mkColors().map(([color,label],i)=>[content['color'+i] || color, content['colorLabel'+i] || label]),
    ...modern,
+   stagePhotos:Object.fromEntries(Object.keys(stagePhotoLabels).map(key=>[key,photoData(content[key+'Photo'])])),
+   buttonTheme:['workbook','pill','outline'].includes(content.buttonTheme)?content.buttonTheme:'workbook', exitTransition:content.exitTransition==='fade'?'fade':'none',
  });
  c.audience ||= 'دانش‌آموزان';
  c.id = settings.id || 'camp'+row.id;
@@ -31,16 +33,30 @@ function editorCampaign(row) {
  c.status = row.ended ? 'end' : row.paused ? 'paused' : row.isPublished ? 'run' : 'draft';
  c.stats = {part:row.participants, posters:row.posters, dl:row.downloads??null, days:[]};
  c.previous = settings;
+ c.campaignMetadata = {template:row.draft.template, layout:row.draft.layout, moderation:row.draft.moderation};
+ c.layout = c.campaignMetadata.layout && typeof c.campaignMetadata.layout==='object' ? structuredClone(c.campaignMetadata.layout) : {order:['intro','questions','write','design','result'],pages:[],transitions:{},backgrounds:{},elements:{}};
  return c;
 }
 
+function studentLayout(campaign) {
+ const layout=structuredClone(campaign.layout||{});
+ const pageKey=key=>key==='result'?'output':key;
+ layout.order=(layout.order||[]).map(pageKey);
+ for(const name of ['backgrounds','transitions','elements']){
+  if(layout[name]?.result!==undefined){layout[name].output=layout[name].result;delete layout[name].result}
+ }
+ return layout;
+}
+
 function studentSettings(c) {
- const {id, serverId, status, stats, previous, ...editor} = c;
+ const {id, serverId, status, stats, previous, stagePhotos, exitTransition, buttonTheme, campaignMetadata, layout, ...editor} = c;
  const old = previous || {};
  const content = {
    ...old.studentContent, headline:c.headline, intro:c.intro, kicker:c.kicker, start:c.btn,
    counter:c.counter, counterLabel:c.counterLabel, coverPhoto:photoData(c.bg),
    coverTint:presetColors[c.bgG]?.[1] || presetColors[0][1],
+   ...Object.fromEntries(Object.entries(stagePhotos).map(([key,photo])=>[key+'Photo',photoData(photo)])),
+   exitTransition, buttonTheme,
    showCards:true,
    editorControls:{
      mark:c.pt.showNum ? c.pt.num : '', position:c.pt.pos, size:c.pt.size,
@@ -53,24 +69,21 @@ function studentSettings(c) {
      label:card.name, photo:photoData(card.img), gradient:presetColors[card.g] || presetColors[0],
    })),
    defaultCard:c.defCard,
-   editorQuestions:c.qs.map(q=>({
-     title:q.title, hint:q.hint, options:q.opts.map((option,i)=>({
-       id:String(i), label:option.l, emoji:option.e, sub:option.s,
-     })),
-   })),
+   editorQuestions:sentenceQuestions(c),
+   sentenceGeneration:c.sentenceGeneration,
    editorSuggestions:c.sug.map(s=>s.trim()).filter(Boolean),
  };
  c.colors.forEach(([color,label],i)=>{content['color'+i]=paletteHex(color);content['colorLabel'+i]=label});
  return {
    ...old, id, title:c.title, description:c.description, type:c.type, enabled:true,
-   lifecycle:'active', defaultText:c.pt.sample, editor, studentContent:content,
+   lifecycle:'active', defaultText:c.pt.sample, editor, studentContent:content, layout:studentLayout(c),
    permissions:{...old.permissions, studio:{...old.permissions?.studio,guidedQuestions:c.guided}},
  };
 }
 
 async function editorRequest(path, method, body) {
  const response = await fetch('/api/admin/campaigns'+path,{
-   method, headers:{Authorization:'Bearer '+localAdmin.token,'Content-Type':'application/json'},
+   method, headers:{'Content-Type':'application/json'},
    body:body ? JSON.stringify(body) : undefined,
  });
  if(!response.ok) throw Error(response.status===413?'حجم تصاویر بیشتر از ظرفیت ذخیره است.':'تغییر در پایگاه داده ذخیره نشد.');
@@ -82,8 +95,9 @@ async function saveEditorCampaign(c, action) {
  if(action!=='end'&&!c.title?.trim()){toast('عنوان پویش را وارد کن.');return false}
  localAdminPending.add(c);
  try {
+   c.campaignMetadata??={};c.campaignMetadata.layout=structuredClone(c.layout||{});
    const snapshot = studentSettings(c);
-   const payload = {title:c.title,template:'student-studio',settings:snapshot};
+   const payload = {template:'student-studio',...c.campaignMetadata,title:c.title,settings:snapshot};
    if(!c.serverId){
      const result = await editorRequest('','POST',payload);
      c.serverId = result.id;
@@ -100,10 +114,10 @@ async function saveEditorCampaign(c, action) {
 
 function openStudentPreview(c) {
  const campaign = studentSettings(c);
- window.posterAdminPreview=campaign;
+ window.posterAdminPreview={...campaign,serverId:c.serverId,localCounts:{posters:c.stats.posters,participants:c.stats.part}};
  const params = new URLSearchParams({preview:'1', managed:'1', campaign:c.id});
  $('#flc').innerHTML = '<div class="local-preview-panel"><div class="fl-banner"><span>پیش‌نمایش تعاملی دانش‌آموز</span><button type="button" data-fl="close">✕ بستن</button></div>' +
-  '<iframe title="پیش‌نمایش دانش‌آموز" src="/?'+params+'"></iframe></div>';
+  '<iframe id="wb-full-preview" title="پیش‌نمایش دانش‌آموز" src="/?'+params+'"></iframe></div>';
  FL={};
  $('#flow').classList.add('on');
 }
@@ -226,8 +240,8 @@ function renderLocalStats(container,report,{selection,detailsOpen,visitorsOpen})
  const totalClicks=[...details.values()].reduce((n,row)=>n+row.count,0);
  $('#localClickTotal').textContent='('+fa(totalClicks)+')';
  const renderRows=key=>{
-  const rows=[...details.values()].filter(row=>key==='all'||row.kind===key||
-   (key==='out'&&row.kind==='download')||(key==='path'&&stages.has(row.kind)));
+  const rows=[...details.values()].filter(row=>row.count>0&&(key==='all'||row.kind===key||
+   (key==='out'&&row.kind==='download')||(key==='path'&&stages.has(row.kind))));
   const total=rows.reduce((n,row)=>n+row.count,0);
   $('#localClickRows').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th scope="col">مرحله</th><th scope="col">مورد</th><th scope="col">کلیک</th><th scope="col">سهم</th></tr></thead><tbody>'+
    rows.map(row=>'<tr><td>'+groups[row.kind]+'</td><td>'+esc(row.label)+'</td><td>'+fa(row.count)+'</td><td>'+fa(total?Math.round(row.count/total*100):0)+'٪</td></tr>').join('')+'</tbody></table></div>':
