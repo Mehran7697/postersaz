@@ -14,9 +14,10 @@
     "typescript": "7.0.2"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node bundle-sentences.cjs && tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "test": "npm run build && node --test smoke.test.cjs"
+    "test": "npm run build && node --test --test-skip-pattern=390px smoke.test.cjs sentence.test.cjs",
+    "test:browser": "npm run build && node --test --test-name-pattern=390px sentence.test.cjs"
   },
   "name": "postersaz-local-api",
   "private": true

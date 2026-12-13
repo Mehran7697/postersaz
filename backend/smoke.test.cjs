@@ -37,8 +37,22 @@ test('only published versions are public and survive a database restart', async 
 
   try {
     await start();
+    const basic = { Authorization: 'Basic ' + Buffer.from('admin:' + token).toString('base64') };
+    for (const path of ['/', '/admin/']) {
+      const anonymous = await fetch(baseUrl + path);
+      assert.equal(anonymous.status, 401);
+      assert.match(anonymous.headers.get('www-authenticate'), /^Basic /);
+      assert.ok(!(await anonymous.text()).includes(token));
+      const authenticated = await fetch(baseUrl + path, { headers: basic });
+      assert.equal(authenticated.status, 200);
+      const html = await authenticated.text();
+      assert.match(html, /window.posterAdmin/);
+      assert.ok(!html.includes(token));
+    }
+    assert.equal((await fetch(baseUrl + '/api/admin/campaigns', { headers: basic })).status, 200);
+    assert.equal((await fetch(baseUrl + '/api/admin/campaigns', { headers: { ...basic, Origin: 'https://other.invalid' } })).status, 401);
     const adminPath = '/api/admin/campaigns';
-    const initial = { title: 'من کتاب می‌خوانم', template: 'reading' };
+    const initial = { title: 'پویش نمونه', template: 'reading', layout: { order: ['intro','questions','write','design','result'], pages: [{ id: 'notes', type: 'text', title: 'یادداشت', body: 'متن' }], transitions: { intro: 'fade' }, backgrounds: {}, elements: {} } };
     assert.equal((await request(adminPath, 'POST', initial)).status, 401);
     assert.equal((await request(adminPath, 'POST', { ...initial, title: ' ' }, true)).status, 400);
 
@@ -54,7 +68,7 @@ test('only published versions are public and survive a database restart', async 
     assert.equal((await published.json()).url, publicPath);
     assert.deepEqual((await (await request(publicPath, 'GET')).json()).campaign, initial);
 
-    const edited = { ...initial, title: 'هفتهٔ کتاب' };
+    const edited = { ...initial, title: 'نسخه جدید', layout: { ...initial.layout, order: ['intro','questions','notes','write','design','result'], transitions: { intro: 'slide' }, elements: { intro: { 'layer-example': { kind: 'text', text: 'پیش‌نویس', size: 31, font: 'Tahoma', color: '#224466', width: 40 } } } } };
     assert.equal((await request(adminPath + '/' + id, 'PUT', edited, true)).status, 200);
     assert.deepEqual((await (await request(publicPath, 'GET')).json()).campaign, initial);
 

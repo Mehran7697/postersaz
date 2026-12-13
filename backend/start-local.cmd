@@ -9,7 +9,7 @@ if errorlevel 1 (
   goto failed
 )
 
-node -e "fetch('http://127.0.0.1:3001/admin/',{signal:AbortSignal.timeout(2000)}).then(async r=>{if(!r.ok||!(await r.text()).includes('window.posterAdmin ='))process.exitCode=1}).catch(()=>process.exitCode=1)"
+node -e "fetch('http://127.0.0.1:3001/admin/',{signal:AbortSignal.timeout(2000)}).then(async r=>{if(r.status!==401||!(r.headers.get('www-authenticate')||'').includes('Postersaz'))process.exitCode=1}).catch(()=>process.exitCode=1)"
 if not errorlevel 1 (
   echo Postersaz is already running at http://127.0.0.1:3001/admin/
   pause
@@ -33,11 +33,12 @@ docker compose up -d --wait db
 if errorlevel 1 goto failed
 
 :start
-if not exist "dist\main.js" (
-  call npm.cmd run build
-  if errorlevel 1 goto failed
-)
-for /f %%T in ('node -p "require('node:crypto').randomUUID()"') do set "POSTERSAZ_ADMIN_TOKEN=%%T"
+call npm.cmd run build
+if errorlevel 1 goto failed
+node -e "const fs=require('node:fs');if(!fs.existsSync('.env'))fs.writeFileSync('.env','POSTERSAZ_ADMIN_TOKEN='+require('node:crypto').randomUUID()+'\n',{flag:'wx'})"
+if errorlevel 1 goto failed
+echo Local admin username: admin
+echo Read the local admin password from backend/.env.
 echo Keep this window open while using Postersaz.
 node dist\main.js
 if errorlevel 1 goto failed
